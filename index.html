@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Ohm is a yoga and pilates studio that focuses on holistic wellness, mindfulness, and physical fitness. Join our classes and workshops to enhance your mind-body connection.">
+  <meta name="keywords"
+    content="Yoga, Pilates, Wellness, Mindfulness, Fitness, Classes, Workshops, Meditation, Holistic Health">
+  <meta name="author" content="Ohm Studio">
+  <meta property="og:title" content="Ohm — Yoga & Pilates · Honing the Balance">
+  <meta property="og:description"
+    content="Ohm is a yoga and pilates studio that focuses on holistic wellness, mindfulness, and physical fitness. Join our classes and workshops to enhance your mind-body connection.">
+  <meta property="og:image" content="img/index_background.jpg">
+  <meta property="og:url" content="https://ohmmmm.website/">
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ohm — Yoga & Pilates · Honing the Balance">
+  <meta name="twitter:description"
+    content="Ohm is a yoga and pilates studio that focuses on holistic wellness, mindfulness, and physical fitness. Join our classes and workshops to enhance your mind-body connection.">
+  <meta name="twitter:image" content="img/index_background.jpg">
+
+  <title>Ohm — Yoga &amp; Pilates · Honing the Balance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --ink: #2a261f;
+      --ink-deep: #1a1612;
+      --ink-soft: #3a342a;
+      --sand: #efe6d5;
+      --sand-warm: #e4d8be;
+      --paper: #f9f3e6;
+      --cream: #fdfaf2;
+      --clay: #b87a5a;
+      --clay-soft: #d4a085;
+      --clay-deep: #8a5638;
+      --sage: #7a8568;
+      --sage-deep: #525c44;
+      --sage-soft: #a3aa8e;
+      --moss: #4a5238;
+      --rule: #d4c8ad;
+      --slate: #6b6356;
+      --slate-soft: #8a8174;
+      --display: 'Cormorant Garamond', 'Garamond', serif;
+      --serif: 'Lora', 'Georgia', serif;
+      --sans: 'Manrope', system-ui, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--serif);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 400;
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= ANNOUNCEMENT ================= */
+    .announce {
+      background: var(--moss);
+      color: var(--cream);
+      text-align: center;
+      padding: 11px 24px;
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 101;
+    }
+
+    .announce em {
+      color: var(--clay-soft);
+      font-style: normal;
+      font-weight: 500;
+    }
+
+    /* ================= NAV ================= */
+    nav {
+      position: fixed;
+      top: 36px;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 22px 56px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      background: rgba(249, 243, 230, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(212, 200, 173, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .nav-left {
+      display: flex;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .nav-link {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      color: var(--ink);
+      text-decoration: none;
+      text-transform: uppercase;
+      padding: 6px 0;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 1px;
+      background: var(--clay);
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+
+    .nav-link:hover {
+      color: var(--clay-deep);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .brand {
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .brand-symbol {
+      font-family: var(--display);
+      font-size: 1.6rem;
+      color: var(--clay-deep);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand-name {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 1.4rem;
+      color: var(--ink);
+      letter-spacing: 0.42em;
+      line-height: 1;
+      padding-left: 0.42em;
+      /* compensate letter-spacing */
+      text-transform: uppercase;
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .nav-cta {
+
+      font-size: 0.7rem;
+      font-weight: 600;
+
+      color: var(--cream);
+      background: var(--ink);
+      padding: 12px 22px;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+      border: 1px solid var(--ink);
+    }
+
+    .nav-cta:hover {
+      background: var(--clay);
+      border-color: var(--clay);
+    }
+
+    .tag3d {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      background: var(--sage);
+      color: #fdfcfc;
+      padding: .12rem .3rem;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-left: .3rem;
+    }
+
+    /* ================= HERO ================= */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      background: var(--ink-deep);
+      overflow: hidden;
+      padding-top: 130px;
+    }
+
+    .hero-img {
+      position: absolute;
+      inset: 0;
+      background-image: url('img/index_banner.jpg');
+      background-size: cover;
+      background-position: center 30%;
+      filter: brightness(0.7) saturate(0.85);
+    }
+
+    .hero-img::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(26, 22, 18, 0.45) 0%, rgba(26, 22, 18, 0.15) 35%, rgba(26, 22, 18, 0.6) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 60px 56px 80px;
+      min-height: calc(100vh - 130px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 80px;
+      color: var(--cream);
+      animation: fadeUp 1.4s ease-out both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-text {
+      max-width: 560px;
+    }
+
+    .hero-symbol {
+      font-family: var(--display);
+      font-size: 4rem;
+      color: var(--clay-soft);
+      line-height: 1;
+      margin-bottom: 24px;
+      opacity: 0.85;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.4em;
+      color: var(--clay-soft);
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      width: 36px;
+      height: 1px;
+      background: var(--clay-soft);
+    }
+
+    .hero h1 {
+      font-family: var(--display);
+      font-weight: 300;
+      font-size: clamp(3rem, 7vw, 6rem);
+      line-height: 1;
+      letter-spacing: -0.005em;
+      margin-bottom: 32px;
+      color: var(--cream);
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--clay-soft);
+    }
+
+    .hero-tagline {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.2rem;
+      font-weight: 400;
+      line-height: 1.7;
+      color: rgba(253, 250, 242, 0.85);
+      margin-bottom: 48px;
+      max-width: 480px;
+      padding-left: 20px;
+      border-left: 1px solid var(--clay-soft);
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      font-family: var(--sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: var(--cream);
+      padding: 18px 32px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--cream);
+    }
+
+    .btn-primary:hover {
+      background: var(--clay-soft);
+      border-color: var(--clay-soft);
+    }
+
+    .btn-primary svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.3s ease;
+    }
+
+    .btn-primary:hover svg {
+      transform: translateX(4px);
+    }
+
+    .btn-ghost {
+      font-family: var(--sans);
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cream);
+      padding: 18px 0 18px 12px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s ease;
+    }
+
+    .btn-ghost:hover {
+      border-bottom-color: var(--clay-soft);
+    }
+
+    /* Floating quote card on right */
+    .hero-card {
+      background: rgba(253, 250, 242, 0.08);
+      border: 1px solid rgba(212, 200, 173, 0.25);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 44px 40px;
+      max-width: 440px;
+      justify-self: end;
+      animation: fadeIn 1.6s 0.4s ease-out both;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .hero-card-label {
+      font-family: var(--sans);
+      font-size: 0.62rem;
+      letter-spacing: 0.28em;
+      color: var(--clay-soft);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero-card-quote {
+      font-family: var(--display);
+      font-style: italic;
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--cream);
+      margin-bottom: 24px;
+    }
+
+    .hero-card-attr {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      color: rgba(253, 250, 242, 0.65);
+      text-transform: uppercase;
+      padding-top: 20px;
+      border-top: 1px solid rgba(212, 200, 173, 0.2);
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      font-family: var(--sans);
+      font-size: 0.62rem;
+      letter-spacing: 0.32em;
+      color: rgba(253, 250, 242, 0.65);
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-scroll::after {
+      content: '';
+      width: 1px;
+      height: 36px;
+      background: linear-gradient(var(--clay-soft), transparent);
+      animation: scrollDown 2.5s ease-in-out infinite;
+    }
+
+    @keyframes scrollDown {
+
+      0%,
+      100% {
+        opacity: 0.3;
+        transform: scaleY(0.6);
+        transform-origin: top;
+      }
+
+      50% {
+        opacity: 1;
+        transform: scaleY(1);
+      }
+    }
+
+    /* ================= INTRO ================= */
+    .intro {
+      background: var(--paper);
+      padding: 140px 56px;
+      position: relative;
+    }
+
+    .intro-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .section-eyebrow {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--clay-deep);
+      margin-bottom: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .section-eyebrow::before,
+    .section-eyebrow::after {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background: var(--clay-deep);
+    }
+
+    .intro-quote {
+      font-family: var(--display);
+      font-weight: 300;
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      line-height: 1.25;
+      letter-spacing: -0.005em;
+      color: var(--ink);
+      margin-bottom: 48px;
+    }
+
+    .intro-quote em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--clay-deep);
+    }
+
+    .intro-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 0 auto;
+      max-width: 280px;
+    }
+
+    .intro-divider::before,
+    .intro-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    .intro-divider-mark {
+      font-family: var(--display);
+      font-size: 1.4rem;
+      color: var(--clay);
+    }
+
+    /* ================= CHAKRA / PHILOSOPHY ================= */
+    .philosophy {
+      background: var(--sand);
+      padding: 140px 56px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .philosophy::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, rgba(184, 122, 90, 0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .philosophy-grid {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 96px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .philosophy-visual {
+      position: relative;
+      aspect-ratio: 1;
+      max-width: 480px;
+    }
+
+    .philosophy-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      animation: floatSlow 8s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-12px);
+      }
+    }
+
+    .philosophy-visual::before {
+      content: '';
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      border: 1px dashed rgba(184, 122, 90, 0.3);
+      animation: spinSlow 60s linear infinite;
+    }
+
+    .philosophy-visual::after {
+      content: '';
+      position: absolute;
+      inset: 18%;
+      border-radius: 50%;
+      border: 1px solid rgba(184, 122, 90, 0.15);
+      animation: spinSlow 80s linear infinite reverse;
+    }
+
+    @keyframes spinSlow {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .philosophy-text h2 {
+      font-family: var(--display);
+      font-weight: 300;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin-bottom: 32px;
+    }
+
+    .philosophy-text h2 em {
+      font-style: italic;
+      color: var(--clay-deep);
+    }
+
+    .philosophy-text p {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      line-height: 1.85;
+      color: var(--ink-soft);
+      margin-bottom: 24px;
+    }
+
+    .philosophy-text p.lead {
+      font-style: italic;
+      font-size: 1.3rem;
+      line-height: 1.6;
+      color: var(--clay-deep);
+      margin-bottom: 32px;
+    }
+
+    /* ================= CLASSES / WORKSHOPS ================= */
+    .classes {
+      background: var(--paper);
+      padding: 140px 56px;
+    }
+
+    .classes-header {
+      max-width: 1320px;
+      margin: 0 auto 80px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 56px;
+      align-items: end;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .classes-header .section-eyebrow {
+      display: flex;
+      margin-bottom: 20px;
+    }
+
+    .classes-header .section-eyebrow::after {
+      display: none;
+    }
+
+    .section-title {
+      font-family: var(--display);
+      font-weight: 300;
+      font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+      line-height: 1;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .section-title em {
+      font-style: italic;
+      color: var(--clay-deep);
+    }
+
+    .view-all {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      color: var(--ink);
+      text-decoration: none;
+      text-transform: uppercase;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--clay);
+      transition: all 0.3s ease;
+    }
+
+    .view-all:hover {
+      color: var(--clay-deep);
+      border-bottom-color: var(--clay-deep);
+    }
+
+    .classes-list {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .class-row {
+      display: grid;
+      grid-template-columns: 60px 1.4fr 2fr 1fr auto;
+      gap: 40px;
+      padding: 36px 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: center;
+      transition: padding-left 0.3s ease;
+    }
+
+    .class-row:hover {
+      padding-left: 16px;
+    }
+
+    .class-row:hover .class-name {
+      color: var(--clay-deep);
+    }
+
+    .class-num {
+      font-family: var(--display);
+      font-style: italic;
+      font-size: 1.6rem;
+      color: var(--clay);
+    }
+
+    .class-name {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 1.85rem;
+      line-height: 1.1;
+      color: var(--ink);
+      letter-spacing: -0.005em;
+      transition: color 0.3s ease;
+    }
+
+    .class-name small {
+      display: block;
+      font-family: var(--sans);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      color: var(--clay-deep);
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    .class-desc {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--slate);
+    }
+
+    .class-time {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    .class-time small {
+      display: block;
+      font-family: var(--sans);
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      color: var(--slate-soft);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .class-cta {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .class-cta svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      transition: transform 0.3s ease;
+    }
+
+    .class-row:hover .class-cta svg {
+      transform: translateX(6px);
+    }
+
+    /* ================= INSTRUCTORS / PARALLAX FEATURE ================= */
+    .feature {
+      background: var(--ink-deep);
+      color: var(--cream);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+      min-height: 600px;
+      display: flex;
+      align-items: center;
+    }
+
+    .feature-img {
+      position: absolute;
+      inset: 0;
+      background-image: url('img/index_background.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    .feature-img::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(26, 22, 18, 0.85) 0%, rgba(26, 22, 18, 0.5) 60%, rgba(26, 22, 18, 0.3) 100%);
+    }
+
+    .feature-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 120px 56px;
+      width: 100%;
+    }
+
+    .feature-content .section-eyebrow {
+      color: var(--clay-soft);
+    }
+
+    .feature-content .section-eyebrow::before,
+    .feature-content .section-eyebrow::after {
+      background: var(--clay-soft);
+    }
+
+    .feature-content h2 {
+      font-family: var(--display);
+      font-weight: 300;
+      font-size: clamp(2.5rem, 5.5vw, 4.25rem);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+      margin-bottom: 28px;
+      max-width: 640px;
+    }
+
+    .feature-content h2 em {
+      font-style: italic;
+      color: var(--clay-soft);
+    }
+
+    .feature-content p {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.2rem;
+      line-height: 1.7;
+      color: rgba(253, 250, 242, 0.8);
+      max-width: 520px;
+      margin-bottom: 40px;
+    }
+
+    /* ================= STUDIO PRINCIPLES ================= */
+    .principles {
+      background: var(--cream);
+      padding: 140px 56px;
+    }
+
+    .principles-grid {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--rule);
+      border-left: 1px solid var(--rule);
+    }
+
+    .principle {
+      padding: 56px 40px 48px;
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      text-align: center;
+      transition: background 0.3s ease;
+    }
+
+    .principle:hover {
+      background: var(--paper);
+    }
+
+    .principle-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 28px;
+      stroke: var(--clay-deep);
+      fill: none;
+      stroke-width: 1;
+    }
+
+    .principle h3 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 1.65rem;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 16px;
+      letter-spacing: -0.005em;
+    }
+
+    .principle p {
+      font-family: var(--serif);
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--slate);
+    }
+
+    /* ================= MEMBERSHIP / CTA ================= */
+    .membership {
+      padding: 0;
+      background: var(--paper);
+    }
+
+    .membership-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      background: var(--moss);
+      color: var(--cream);
+      padding: 96px 80px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 64px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .membership-inner::before {
+      content: '';
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 160, 133, 0.18) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .membership-inner h2 {
+      font-family: var(--display);
+      font-weight: 300;
+      font-size: clamp(2.25rem, 4vw, 3.5rem);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+      position: relative;
+      z-index: 2;
+    }
+
+    .membership-inner h2 em {
+      font-style: italic;
+      color: var(--clay-soft);
+    }
+
+    .membership-inner p {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: rgba(253, 250, 242, 0.78);
+      margin-top: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .membership-pricing {
+      background: rgba(253, 250, 242, 0.06);
+      border: 1px solid rgba(212, 160, 133, 0.25);
+      padding: 36px 32px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .membership-pricing-label {
+      font-family: var(--sans);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      color: var(--clay-soft);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .membership-pricing-num {
+      font-family: var(--display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 4rem;
+      line-height: 1;
+      color: var(--cream);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .membership-pricing-num small {
+      font-family: var(--sans);
+      font-style: normal;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: rgba(253, 250, 242, 0.6);
+      margin-left: 8px;
+    }
+
+    .membership-pricing-note {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 0.95rem;
+      color: rgba(253, 250, 242, 0.65);
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid rgba(212, 160, 133, 0.2);
+    }
+
+    .membership-pricing-list {
+      list-style: none;
+      margin-bottom: 28px;
+    }
+
+    .membership-pricing-list li {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      color: rgba(253, 250, 242, 0.75);
+      line-height: 2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .membership-pricing-list li::before {
+      content: '';
+      width: 4px;
+      height: 4px;
+      background: var(--clay-soft);
+      border-radius: 50%;
+    }
+
+    .btn-membership {
+      display: block;
+      text-align: center;
+      font-family: var(--sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: var(--clay-soft);
+      padding: 18px 28px;
+      text-decoration: none;
+      transition: background 0.3s ease;
+      border: none;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .btn-membership:hover {
+      background: var(--cream);
+    }
+
+    /* ================= NEWSLETTER ================= */
+    .newsletter {
+      background: var(--paper);
+      padding: 140px 56px;
+      text-align: center;
+    }
+
+    .newsletter-inner {
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .newsletter-symbol {
+      font-family: var(--display);
+      font-size: 3rem;
+      color: var(--clay);
+      margin-bottom: 20px;
+      line-height: 1;
+    }
+
+    .newsletter h2 {
+      font-family: var(--display);
+      font-weight: 300;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.1;
+      letter-spacing: -0.005em;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .newsletter h2 em {
+      font-style: italic;
+      color: var(--clay-deep);
+    }
+
+    .newsletter p {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--slate);
+      margin-bottom: 36px;
+    }
+
+    .newsletter-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      border: 1px solid var(--rule);
+      background: var(--cream);
+    }
+
+    .newsletter-form input {
+      padding: 18px 20px;
+      background: transparent;
+      border: none;
+      font-family: var(--serif);
+      font-size: 1rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .newsletter-form input::placeholder {
+      color: var(--slate-soft);
+      font-style: italic;
+    }
+
+    .newsletter-form button {
+      padding: 18px 28px;
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .newsletter-form button:hover {
+      background: var(--clay-deep);
+    }
+
+    /* ================= FOOTER ================= */
+    footer {
+      background: var(--ink-deep);
+      color: rgba(253, 250, 242, 0.6);
+      padding: 96px 56px 32px;
+      position: relative;
+    }
+
+    footer::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--clay), transparent);
+    }
+
+    .footer-grid {
+      max-width: 1320px;
+      margin: 0 auto 64px;
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+      gap: 56px;
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+
+    .footer-brand-symbol {
+      font-family: var(--display);
+      font-size: 2.2rem;
+      color: var(--clay-soft);
+      line-height: 1;
+    }
+
+    .footer-brand-name {
+      font-family: var(--display);
+      font-size: 1.4rem;
+      color: var(--cream);
+      letter-spacing: 0.42em;
+      padding-left: 0.42em;
+      text-transform: uppercase;
+    }
+
+    .footer-tagline {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--clay-soft);
+      margin-bottom: 16px;
+    }
+
+    .footer-desc {
+      font-family: var(--serif);
+      font-size: 1rem;
+      line-height: 1.7;
+      color: rgba(253, 250, 242, 0.6);
+      max-width: 320px;
+    }
+
+    .footer-col h4 {
+      font-family: var(--sans);
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--clay-soft);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col li {
+      font-family: var(--serif);
+      font-size: 1rem;
+      line-height: 2;
+      color: rgba(253, 250, 242, 0.65);
+    }
+
+    .footer-col a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer-col a:hover {
+      color: var(--clay-soft);
+    }
+
+    .footer-hours {
+      font-family: var(--serif);
+      font-size: 1rem;
+      line-height: 1.9;
+      color: rgba(253, 250, 242, 0.65);
+    }
+
+    .footer-hours .day {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(212, 160, 133, 0.15);
+    }
+
+    .footer-hours .day:last-child {
+      border-bottom: none;
+    }
+
+    .footer-hours .day-name {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      color: var(--clay-soft);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .footer-bottom {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding-top: 32px;
+      border-top: 1px solid rgba(212, 160, 133, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 32px;
+      flex-wrap: wrap;
+      font-family: var(--sans);
+      font-size: 0.65rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(253, 250, 242, 0.4);
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-social a {
+      color: rgba(253, 250, 242, 0.5);
+      transition: color 0.3s ease;
+    }
+
+    .footer-social a:hover {
+      color: var(--clay-soft);
+    }
+
+    .footer-social svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1100px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+
+      .hero-card {
+        justify-self: stretch;
+        max-width: none;
+      }
+
+      .philosophy-grid {
+        grid-template-columns: 1fr;
+        gap: 56px;
+      }
+
+      .philosophy-visual {
+        margin: 0 auto;
+        max-width: 360px;
+      }
+
+      .class-row {
+        grid-template-columns: 40px 1fr 1fr;
+        gap: 24px;
+      }
+
+      .class-time,
+      .class-cta {
+        grid-column: 2 / span 2;
+        padding-left: 0;
+      }
+
+      .class-time {
+        padding-top: 8px;
+      }
+
+      .class-cta {
+        padding-top: 12px;
+      }
+
+      .principles-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .principle:nth-child(2n) {
+        border-right: none;
+      }
+
+      .principle:nth-child(2n-1) {
+        border-right: 1px solid var(--rule);
+      }
+
+      .membership-inner {
+        grid-template-columns: 1fr;
+        padding: 72px 48px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 48px;
+      }
+
+      .classes-header {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .announce {
+        font-size: 0.6rem;
+        letter-spacing: 0.12em;
+        padding: 9px 12px;
+      }
+
+      nav {
+        top: 32px;
+        padding: 14px 20px;
+        grid-template-columns: 1fr auto;
+      }
+
+      .nav-left {
+        display: none;
+      }
+
+      .nav-right {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 100px;
+      }
+
+      .hero-content {
+        padding: 40px 24px 60px;
+      }
+
+      .hero-card {
+        padding: 32px 24px;
+      }
+
+      .intro,
+      .classes,
+      .principles,
+      .newsletter {
+        padding: 80px 24px;
+      }
+
+      .philosophy {
+        padding: 80px 24px;
+      }
+
+      .feature-content {
+        padding: 80px 24px;
+      }
+
+      .feature-img {
+        background-attachment: scroll;
+      }
+
+      .principles-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .principle {
+        border-right: none !important;
+      }
+
+      .class-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 24px 0;
+      }
+
+      .class-row:hover {
+        padding-left: 0;
+      }
+
+      .class-num {
+        font-size: 1.2rem;
+      }
+
+      .class-time,
+      .class-cta {
+        grid-column: 1;
+        padding: 0;
+      }
+
+      .membership {
+        padding: 0 16px;
+      }
+
+      .membership-inner {
+        padding: 56px 28px;
+        gap: 40px;
+      }
+
+      .newsletter-form {
+        grid-template-columns: 1fr;
+      }
+
+      footer {
+        padding: 64px 24px 24px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+    }
+
+    /* =============== CTA MODALS =============== */
+    /* Links that became <button>: buttons inherit neither font nor
+       line-height, and carry UA chrome that has to be cleared. */
+    button.view-all,
+    button.class-cta,
+    button.btn-primary {
+      cursor: pointer;
+      line-height: inherit;
+    }
+
+    button.view-all {
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--clay);
+      padding: 0 0 4px;
+    }
+
+    button.view-all:hover {
+      border-bottom-color: var(--clay-deep);
+    }
+
+    button.class-cta {
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(26, 22, 18, 0.72);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      /* hold visibility until the fade-out finishes */
+      transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      /* flip to visible immediately, so the dialog can take focus this tick */
+      visibility: visible;
+      transition: opacity 0.4s ease, visibility 0s linear 0s;
+    }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--cream);
+      box-shadow: 0 40px 90px -40px rgba(26, 22, 18, 0.7);
+      transform: translateY(16px);
+      transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: none;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      z-index: 3;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      background: none;
+      border: 1px solid var(--rule);
+      border-radius: 50%;
+      color: var(--slate);
+      cursor: pointer;
+      /* never transition `all` here: it would animate the inherited
+         visibility and leave the button unfocusable when the dialog opens */
+      transition: border-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+    }
+
+    .modal-close:hover {
+      border-color: var(--clay);
+      color: var(--clay-deep);
+      transform: rotate(90deg);
+    }
+
+    .modal-close svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+    }
+
+    .modal-body {
+      padding: 56px clamp(28px, 5vw, 56px) 48px;
+    }
+
+    .modal-eyebrow {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--clay-deep);
+      margin-bottom: 20px;
+    }
+
+    .modal-body h3 {
+      font-family: var(--display);
+      font-size: clamp(2rem, 5vw, 2.9rem);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .modal-body h3 em {
+      font-style: italic;
+      color: var(--clay-deep);
+    }
+
+    .modal-meta {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--slate-soft);
+      padding-bottom: 22px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .modal-body p {
+      font-family: var(--serif);
+      font-size: 1rem;
+      line-height: 1.85;
+      color: var(--slate);
+      margin-bottom: 16px;
+    }
+
+    .modal-list {
+      list-style: none;
+      margin: 24px 0 0;
+      padding: 0;
+    }
+
+    .modal-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 20px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--sans);
+      font-size: 0.86rem;
+      color: var(--slate);
+      line-height: 1.6;
+    }
+
+    .modal-list li:first-child {
+      border-top: 1px solid var(--rule);
+    }
+
+    .modal-list .k {
+      color: var(--ink);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .modal-list .v {
+      text-align: right;
+    }
+
+    .modal-list.stacked li {
+      display: block;
+      text-align: left;
+    }
+
+    .modal-note {
+      margin-top: 26px;
+      padding: 18px 22px;
+      background: var(--paper);
+      border-left: 2px solid var(--clay);
+      font-family: var(--serif);
+      font-size: 0.92rem;
+      font-style: italic;
+      line-height: 1.75;
+      color: var(--slate);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .modal-btn {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 16px 28px;
+      text-decoration: none;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--cream);
+      cursor: pointer;
+      transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-btn:hover {
+      background: var(--clay-deep);
+      border-color: var(--clay-deep);
+      color: var(--cream);
+    }
+
+    .modal-btn-ghost {
+      background: none;
+      color: var(--ink);
+      border-color: var(--rule);
+    }
+
+    .modal-btn-ghost:hover {
+      background: none;
+      border-color: var(--clay);
+      color: var(--clay-deep);
+    }
+
+    @media (max-width: 640px) {
+      .modal-body {
+        padding: 48px 24px 36px;
+      }
+
+      .modal-actions {
+        flex-direction: column;
+      }
+
+      .modal-btn {
+        justify-content: center;
+      }
+
+      .modal-list li {
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .modal-list .v {
+        text-align: left;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .modal-overlay,
+      .modal-card {
+        transition-duration: 0.01ms;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="announce">
+    New Student Special · <em>Two Weeks Unlimited for $40</em>
+  </div>
+
+  <nav>
+    <div class="nav-left">
+      <a href="#classes" class="nav-link">Classes</a>
+      <a href="#philosophy" class="nav-link">Philosophy</a>
+      <a href="#about" class="nav-link">Studio</a>
+      <a href="immersive/index.html" class="nav-link">Experience<span class="tag3d">3D</span></a></a>
+      <a href="#contact" class="nav-link">Contact</a>
+    </div>
+    <a href="index.html" class="brand">
+      <div class="brand-symbol">ॐ</div>
+      <div class="brand-name">Ohm</div>
+    </a>
+    <div class="nav-right">
+      <a href="#classes" class="nav-link">Schedule</a>
+      <a href="#membership" class="nav-cta">Become a Member</a>
+    </div>
+  </nav>
+
+  <!-- =============== HERO =============== -->
+  <section class="hero" id="home">
+    <div class="hero-img"></div>
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-symbol">ॐ</div>
+        <div class="hero-eyebrow">Yoga · Pilates · Meditation</div>
+        <h1>Find your <em>balance.</em></h1>
+        <p class="hero-tagline">
+          A contemporary studio offering thoughtful instruction to those seeking balance of body, mind, and spirit. Step
+          inside, and exhale.
+        </p>
+        <div class="hero-ctas">
+          <a href="#classes" class="btn-primary">
+            Book Your First Class
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 7h12M8 2l5 5-5 5" />
+            </svg>
+          </a>
+          <a href="#philosophy" class="btn-ghost">Our Philosophy →</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-card-label">A Word from the Studio</div>
+        <p class="hero-card-quote">
+          Yoga is the journey of the self, through the self, to the self.
+        </p>
+        <div class="hero-card-attr">— The Bhagavad Gītā</div>
+      </div>
+    </div>
+
+    <div class="hero-scroll">Scroll</div>
+  </section>
+
+  <!-- =============== INTRO QUOTE =============== -->
+  <section class="intro">
+    <div class="intro-grid">
+      <div class="section-eyebrow">Welcome</div>
+      <p class="intro-quote">
+        At Ohm we seek balance in <em>body, mind, and spirit</em> — through restorative practice, soothing breath, and
+        the patience to begin again.
+      </p>
+      <div class="intro-divider">
+        <span class="intro-divider-mark">✦</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== PHILOSOPHY / CHAKRAS =============== -->
+  <section class="philosophy" id="philosophy">
+    <div class="philosophy-grid">
+      <div class="philosophy-visual">
+        <img src="img/enlightenment.png" alt="Seven Chakras">
+      </div>
+      <div class="philosophy-text">
+        <div class="section-eyebrow" style="display: inline-flex;">
+          <span style="display:inline-block;">Our Approach</span>
+        </div>
+        <h2>Seven centers, <em>one practice.</em></h2>
+        <p class="lead">From Mūlādhāra at the root to Sahasrāra at the crown, the body holds seven energy centers — each
+          a place to listen, settle, and align.</p>
+        <p>Our classes are designed around this map. Beginners find their breath in slow, grounded asana. Experienced
+          practitioners deepen into meditation, pranayama, and the subtler aspects of the practice.</p>
+        <p>However you arrive — stiff from a desk, recovering from injury, or simply curious — there is a place on the
+          mat for you here.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== CLASSES =============== -->
+  <section class="classes" id="classes">
+    <div class="classes-header">
+      <div>
+        <div class="section-eyebrow"><span>This Week's Schedule</span></div>
+        <h2 class="section-title">Workshops &amp; <em>regular classes</em>.</h2>
+      </div>
+      <button type="button" class="view-all" data-modal="schedule">View Full Schedule →</button>
+    </div>
+
+    <div class="classes-list">
+      <div class="class-row">
+        <div class="class-num">01</div>
+        <div class="class-name">
+          Sun Salutations
+          <small>Vinyasa · All Levels</small>
+        </div>
+        <div class="class-desc">A flowing sequence of twelve postures linked to the breath. Greet the morning and warm
+          the body for what lies ahead.</div>
+        <div class="class-time">
+          Tuesday
+          <small>11:00 – 13:00</small>
+        </div>
+        <button type="button" class="class-cta" data-modal="reserve-01">
+          Reserve
+          <svg viewBox="0 0 14 14">
+            <path d="M1 7h12M8 2l5 5-5 5" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="class-row">
+        <div class="class-num">02</div>
+        <div class="class-name">
+          Chakra Workshop
+          <small>Restorative · Intermediate</small>
+        </div>
+        <div class="class-desc">An exploration of the body's seven energy centers. Move through postures and meditation
+          designed to open and settle each in turn.</div>
+        <div class="class-time">
+          Thursday
+          <small>11:00 – 13:00</small>
+        </div>
+        <button type="button" class="class-cta" data-modal="reserve-02">
+          Reserve
+          <svg viewBox="0 0 14 14">
+            <path d="M1 7h12M8 2l5 5-5 5" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="class-row">
+        <div class="class-num">03</div>
+        <div class="class-name">
+          Mat Pilates
+          <small>Strength · All Levels</small>
+        </div>
+        <div class="class-desc">Core-focused work rooted in Joseph Pilates' classical sequence. Builds postural strength
+          and the kind of stability that carries off the mat.</div>
+        <div class="class-time">
+          Mon · Wed · Fri
+          <small>07:00 – 08:00</small>
+        </div>
+        <button type="button" class="class-cta" data-modal="reserve-03">
+          Reserve
+          <svg viewBox="0 0 14 14">
+            <path d="M1 7h12M8 2l5 5-5 5" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="class-row">
+        <div class="class-num">04</div>
+        <div class="class-name">
+          Yin &amp; Restore
+          <small>Slow · Open to All</small>
+        </div>
+        <div class="class-desc">Long-held floor postures supported by bolsters and blankets. Releases connective tissue
+          and resets the nervous system. Ideal in the evening.</div>
+        <div class="class-time">
+          Sunday
+          <small>18:00 – 19:30</small>
+        </div>
+        <button type="button" class="class-cta" data-modal="reserve-04">
+          Reserve
+          <svg viewBox="0 0 14 14">
+            <path d="M1 7h12M8 2l5 5-5 5" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="class-row">
+        <div class="class-num">05</div>
+        <div class="class-name">
+          Pranayama &amp; Meditation
+          <small>Breath · Beginners Welcome</small>
+        </div>
+        <div class="class-desc">A seated practice of guided breath and stillness. No prior experience needed — only
+          willingness to sit and notice.</div>
+        <div class="class-time">
+          Saturday
+          <small>09:00 – 10:00</small>
+        </div>
+        <button type="button" class="class-cta" data-modal="reserve-05">
+          Reserve
+          <svg viewBox="0 0 14 14">
+            <path d="M1 7h12M8 2l5 5-5 5" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="class-row">
+        <div class="class-num">06</div>
+        <div class="class-name">
+          Power Vinyasa
+          <small>Vigorous · Intermediate+</small>
+        </div>
+        <div class="class-desc">A heated, faster-paced flow that builds heat, strength, and steady focus. For
+          practitioners ready for a challenge.</div>
+        <div class="class-time">
+          Tue · Thu
+          <small>18:30 – 19:45</small>
+        </div>
+        <button type="button" class="class-cta" data-modal="reserve-06">
+          Reserve
+          <svg viewBox="0 0 14 14">
+            <path d="M1 7h12M8 2l5 5-5 5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== FEATURE / INSTRUCTORS =============== -->
+  <section class="feature">
+    <div class="feature-img"></div>
+    <div class="feature-content">
+      <div class="section-eyebrow"><span>Our Instructors</span></div>
+      <h2>Seasoned teachers who've spent <em>years on the mat.</em></h2>
+      <p>Every Ohm instructor holds a Yoga Alliance E-RYT certification and a minimum of five hundred hours of training.
+        They teach not because they read about practice — but because they live it. Book a private session with any
+        instructor on staff.</p>
+      <button type="button" class="btn-primary" data-modal="team">
+        Meet the Team
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 7h12M8 2l5 5-5 5" />
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- =============== PRINCIPLES =============== -->
+  <section class="principles" id="about">
+    <div class="classes-header" style="border-bottom: none; padding-bottom: 0; margin-bottom: 64px;">
+      <div>
+        <div class="section-eyebrow"><span>The Studio</span></div>
+        <h2 class="section-title">What you can <em>expect</em>.</h2>
+      </div>
+    </div>
+
+    <div class="principles-grid">
+      <div class="principle">
+        <svg class="principle-icon" viewBox="0 0 56 56">
+          <circle cx="28" cy="28" r="22" />
+          <path d="M28 14 Q22 28 28 42 Q34 28 28 14" />
+          <circle cx="28" cy="28" r="3" fill="currentColor" />
+        </svg>
+        <h3>Mindful Spaces</h3>
+        <p>Three studios designed around natural light, warm wood, and zero distraction. Your phone stays at the door.
+          So does the noise of the day.</p>
+      </div>
+
+      <div class="principle">
+        <svg class="principle-icon" viewBox="0 0 56 56">
+          <path d="M28 8 L28 48 M14 22 Q21 18 28 22 Q35 26 42 22 M14 36 Q21 32 28 36 Q35 40 42 36"
+            stroke-linecap="round" />
+        </svg>
+        <h3>Considered Practice</h3>
+        <p>Class sizes capped at fifteen. Hands-on adjustments only when invited. Modifications offered for every body,
+          every day.</p>
+      </div>
+
+      <div class="principle">
+        <svg class="principle-icon" viewBox="0 0 56 56">
+          <path d="M28 12 L34 24 L46 26 L37 35 L40 47 L28 41 L16 47 L19 35 L10 26 L22 24 Z" />
+        </svg>
+        <h3>No Judgment</h3>
+        <p>You don't need to touch your toes. You don't need a particular body. You only need to show up — we'll meet
+          you where you are.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== MEMBERSHIP =============== -->
+  <section class="membership" id="membership">
+    <div class="membership-inner">
+      <div>
+        <div class="section-eyebrow" style="color: var(--clay-soft);"><span>Membership</span></div>
+        <h2>A practice you can <em>return to</em>, daily.</h2>
+        <p>Unlimited classes, priority booking on workshops, two complimentary guest passes per month, and ten percent
+          off everything in the boutique. The most committed way to step onto the mat.</p>
+      </div>
+
+      <div class="membership-pricing">
+        <div class="membership-pricing-label">Unlimited Membership</div>
+        <div class="membership-pricing-num">$129<small>/month</small></div>
+        <div class="membership-pricing-note">Billed monthly. Cancel anytime, with no fee.</div>
+        <ul class="membership-pricing-list">
+          <li>All classes &amp; workshops included</li>
+          <li>Priority booking, 14 days ahead</li>
+          <li>Two guest passes each month</li>
+          <li>10% off boutique &amp; private sessions</li>
+        </ul>
+        <button class="btn-membership" onclick="alert('Joined (demo).');">Become a Member</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== NEWSLETTER =============== -->
+  <section class="newsletter">
+    <div class="newsletter-inner">
+      <div class="newsletter-symbol">ॐ</div>
+      <h2>Studio updates, <em>weekly</em>.</h2>
+      <p>New class times, upcoming workshops, and the occasional reflection from one of our teachers. One letter a week,
+        never more.</p>
+      <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Subscribed (demo).');">
+        <input type="email" placeholder="your email address" required>
+        <button type="submit">Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- =============== FOOTER =============== -->
+  <footer id="contact">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <div class="footer-brand-symbol">ॐ</div>
+          <div class="footer-brand-name">Ohm</div>
+        </div>
+        <div class="footer-tagline">Honing the balance.</div>
+        <p class="footer-desc">A contemporary yoga and pilates studio offering professional instruction to those seeking
+          balance of body, mind, and spirit.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <ul>
+          <li>Classes</li>
+          <li>Workshops</li>
+          <li>Private Sessions</li>
+          <li>Teacher Training</li>
+          <li>Membership</li>
+          <li>Gift Cards</li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>About</h4>
+        <ul>
+          <li>Our Story</li>
+          <li>Instructors</li>
+          <li>Philosophy</li>
+          <li>Boutique</li>
+          <li>Contact</li>
+          <li>FAQ</li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Studio Hours</h4>
+        <div class="footer-hours">
+          <div class="day">
+            <span class="day-name">Mon – Fri</span>
+            <span>06:00 – 21:00</span>
+          </div>
+          <div class="day">
+            <span class="day-name">Saturday</span>
+            <span>08:00 – 19:00</span>
+          </div>
+          <div class="day">
+            <span class="day-name">Sunday</span>
+            <span>09:00 – 18:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>© 2026 Ohm Studio · University of Arizona</div>
+
+    </div>
+  </footer>
+
+  <!-- =============== CTA MODAL =============== -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const nav = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 40) nav.style.padding = '14px 56px';
+      else nav.style.padding = '22px 56px';
+    });
+
+    /* =============== CTA MODALS =============== */
+    (function () {
+      const bookingNote = 'Classes are capped at fifteen mats. Members book fourteen days ahead; everyone else opens seven days out. Arrive ten minutes early to settle in — your phone stays at the door.';
+
+      const CLASS = {
+        'reserve-01': {
+          name: 'Sun Salutations', style: 'Vinyasa · All Levels', day: 'Tuesday', time: '11:00 – 13:00',
+          body: '<p>A flowing sequence of twelve postures linked to the breath. Greet the morning and warm the body for what lies ahead.</p><p>The pace stays steady rather than rushed, so there is time to find each shape properly. If a posture is not available to you today, your teacher will offer another way in.</p>',
+          bring: 'Mats, blocks and straps are provided. Bring water and something you can move in.'
+        },
+        'reserve-02': {
+          name: 'Chakra Workshop', style: 'Restorative · Intermediate', day: 'Thursday', time: '11:00 – 13:00',
+          body: '<p>An exploration of the body\'s seven energy centers. Move through postures and meditation designed to open and settle each in turn.</p><p>This is a two-hour workshop rather than a drop-in class, so it moves slowly and builds. Some prior experience on the mat will help you get the most from it.</p>',
+          bring: 'Bolsters, blankets and eye pillows are set out for you. Wear layers — the body cools as it settles.'
+        },
+        'reserve-03': {
+          name: 'Mat Pilates', style: 'Strength · All Levels', day: 'Monday · Wednesday · Friday', time: '07:00 – 08:00',
+          body: '<p>Core-focused work rooted in Joseph Pilates\' classical sequence. Builds postural strength and the kind of stability that carries off the mat.</p><p>An hour before work, three mornings a week. Precision matters more than repetition here, and every exercise has a gentler and a stronger variation.</p>',
+          bring: 'Mats and small props provided. Grip socks are recommended but not required.'
+        },
+        'reserve-04': {
+          name: 'Yin &amp; Restore', style: 'Slow · Open to All', day: 'Sunday', time: '18:00 – 19:30',
+          body: '<p>Long-held floor postures supported by bolsters and blankets. Releases connective tissue and resets the nervous system. Ideal in the evening.</p><p>Nothing here is strenuous — most of the practice happens lying down, held for several minutes at a time. It is the gentlest way to end a week.</p>',
+          bring: 'All props provided. Bring warm layers and socks; the body cools quickly in long holds.'
+        },
+        'reserve-05': {
+          name: 'Pranayama &amp; Meditation', style: 'Breath · Beginners Welcome', day: 'Saturday', time: '09:00 – 10:00',
+          body: '<p>A seated practice of guided breath and stillness. No prior experience needed — only willingness to sit and notice.</p><p>You will not be asked to empty your mind or sit in any particular shape. Chairs and cushions are both fine, and your teacher will talk you through every round.</p>',
+          bring: 'Cushions, bolsters and chairs available. Come as you are — no flexibility required.'
+        },
+        'reserve-06': {
+          name: 'Power Vinyasa', style: 'Vigorous · Intermediate+', day: 'Tuesday · Thursday', time: '18:30 – 19:45',
+          body: '<p>A heated, faster-paced flow that builds heat, strength, and steady focus. For practitioners ready for a challenge.</p><p>The room is warm and the sequence keeps moving. Rest whenever you need it — stepping into child\'s pose is part of the practice, not a retreat from it.</p>',
+          bring: 'Bring water and a towel. Mats are provided, though many regulars prefer their own in the heat.'
+        }
+      };
+
+      const MODALS = {
+        schedule: {
+          eyebrow: 'This Week',
+          title: 'The full <em>schedule</em>.',
+          meta: 'Studio hours · Mon–Fri 06:00–21:00 · Sat 08:00–19:00 · Sun 09:00–18:00',
+          body: '<p>Every class on the mat this week. Times hold week to week, and workshops are added to the calendar as teachers announce them.</p>',
+          rows: [
+            ['Monday', 'Mat Pilates · 07:00'],
+            ['Tuesday', 'Sun Salutations · 11:00 &nbsp;·&nbsp; Power Vinyasa · 18:30'],
+            ['Wednesday', 'Mat Pilates · 07:00'],
+            ['Thursday', 'Chakra Workshop · 11:00 &nbsp;·&nbsp; Power Vinyasa · 18:30'],
+            ['Friday', 'Mat Pilates · 07:00'],
+            ['Saturday', 'Pranayama &amp; Meditation · 09:00'],
+            ['Sunday', 'Yin &amp; Restore · 18:00']
+          ],
+          note: bookingNote,
+          actions: [
+            { label: 'Become a Member', href: '#membership', close: true },
+            { label: 'Back to Classes', href: '#classes', ghost: true, close: true }
+          ]
+        },
+        team: {
+          eyebrow: 'Our Instructors',
+          title: 'The people who <em>teach here</em>.',
+          meta: 'E-RYT certified · 500+ training hours · Private sessions available',
+          body: '<p>Every Ohm instructor holds a Yoga Alliance E-RYT certification and a minimum of five hundred hours of training. They teach not because they read about practice — but because they live it.</p><p>Our teachers specialise rather than generalise, so the person leading your class has spent years in that particular tradition.</p>',
+          rows: [
+            ['Vinyasa &amp; Power', 'Sun Salutations, Power Vinyasa'],
+            ['Restorative &amp; Yin', 'Chakra Workshop, Yin &amp; Restore'],
+            ['Pilates &amp; Strength', 'Mat Pilates'],
+            ['Breath &amp; Meditation', 'Pranayama &amp; Meditation']
+          ],
+          note: 'Private sessions can be booked with any instructor on staff, and members receive ten percent off. Ask at the desk, or request a specific teacher when you reserve.',
+          actions: [
+            { label: 'Book a Private Session', href: '#contact', close: true },
+            { label: 'See the Schedule', modal: 'schedule', ghost: true }
+          ]
+        }
+      };
+
+      /* build the six class modals from the shared shape */
+      Object.keys(CLASS).forEach(function (k) {
+        const c = CLASS[k];
+        MODALS[k] = {
+          eyebrow: 'Reserve a Place',
+          title: c.name + '.',
+          meta: c.style,
+          body: c.body,
+          rows: [
+            ['When', c.day],
+            ['Time', c.time],
+            ['Class size', 'Capped at 15 mats'],
+            ['Level', c.style.split('·')[1].trim()]
+          ],
+          note: c.bring + ' ' + bookingNote,
+          actions: [
+            { label: 'Become a Member', href: '#membership', close: true },
+            { label: 'Full Schedule', modal: 'schedule', ghost: true }
+          ]
+        };
+      });
+
+      const overlay = document.getElementById('modalOverlay');
+      const bodyEl = document.getElementById('modalBody');
+      const closeBtn = document.getElementById('modalClose');
+      let lastFocus = null;
+
+      function open(key) {
+        const m = MODALS[key];
+        if (!m) return;
+        if (!overlay.classList.contains('open')) lastFocus = document.activeElement;
+
+        let html = '';
+        if (m.eyebrow) html += '<div class="modal-eyebrow">' + m.eyebrow + '</div>';
+        html += '<h3 id="modalTitle">' + m.title + '</h3>';
+        if (m.meta) html += '<div class="modal-meta">' + m.meta + '</div>';
+        if (m.body) html += m.body;
+        if (m.rows) {
+          html += '<ul class="modal-list">';
+          m.rows.forEach(function (r) {
+            html += '<li><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></li>';
+          });
+          html += '</ul>';
+        }
+        if (m.note) html += '<div class="modal-note">' + m.note + '</div>';
+        if (m.actions) {
+          html += '<div class="modal-actions">';
+          m.actions.forEach(function (a) {
+            const cls = 'modal-btn' + (a.ghost ? ' modal-btn-ghost' : '');
+            html += a.modal
+              ? '<button type="button" class="' + cls + '" data-modal="' + a.modal + '">' + a.label + '</button>'
+              : '<a class="' + cls + '" href="' + a.href + '"' + (a.close ? ' data-close' : '') + '>' + a.label + '</a>';
+          });
+          html += '</div>';
+        }
+        bodyEl.innerHTML = html;
+
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        /* the overlay is visibility:hidden until styles recalc, and hidden
+           elements cannot take focus — force a synchronous reflow first
+           (rAF would be throttled in a background tab) */
+        void overlay.offsetWidth;
+        closeBtn.focus();
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+
+      document.addEventListener('click', function (e) {
+        const trigger = e.target.closest('[data-modal]');
+        if (trigger) { e.preventDefault(); open(trigger.getAttribute('data-modal')); return; }
+        if (e.target === overlay || e.target.closest('[data-close]')) close();
+      });
+
+      closeBtn.addEventListener('click', close);
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') { close(); return; }
+        if (e.key === 'Tab') {
+          const f = overlay.querySelectorAll('button, a[href]');
+          if (!f.length) return;
+          const first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
+    })();
+  </script>
+
+</body>
+
+</html>

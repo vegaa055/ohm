@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ascent — verification</title>
+<style>
+	body { background:#14171c; color:#dfe4ea; font:13px/1.65 ui-monospace, Menlo, Consolas, monospace; padding:28px 34px; }
+	h1 { font:400 20px/1.3 Georgia, serif; margin-bottom:4px; color:#fdfaf2; }
+	.sub { color:#7d8896; margin-bottom:22px; }
+	.pass { color:#97c459; } .fail { color:#f09595; } .note { color:#7d8896; }
+	pre { white-space:pre-wrap; }
+	#summary { margin-top:20px; padding-top:14px; border-top:1px solid #2c3138; font-size:15px; }
+	canvas { display:none; }
+</style>
+</head>
+<body>
+<h1>Ascent — verification</h1>
+<div class="sub">Exercises the real modules: rig geometry, the dawn ramp, the input governor, and four rendered viewpoints read back from the GPU.</div>
+<pre id="out">running…</pre>
+<div id="summary"></div>
+<canvas id="c" width="320" height="200"></canvas>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import {
+	COLUMN, SPAN, STATIONS, DAWN, BREATH, SUN_AZIMUTH,
+	positionAt, radiusAt, heightAt, yawAt, pitchAt, forwardAt,
+	makeDawnState, sampleDawn, sunPosition,
+} from './js/config.js';
+import { Ascent, breathAt } from './js/ascent.js';
+import { createSky, DawnRig, createMist, createMotes } from './js/dawn.js';
+import { buildScaffold, pathClearance, updateLamp } from './js/scaffold.js';
+
+const out = document.getElementById('out');
+let pass = 0, fail = 0;
+const lines = [];
+function check(name, ok, detail = '') {
+	ok ? pass++ : fail++;
+	lines.push(`<span class="${ok ? 'pass' : 'fail'}">${ok ? 'PASS' : 'FAIL'}</span>  ${name}${detail ? `  <span class="note">${detail}</span>` : ''}`);
+	out.innerHTML = lines.join('\n');
+}
+function group(t) { lines.push(`\n<span class="note">── ${t} ──</span>`); out.innerHTML = lines.join('\n'); }
+const finite = (...v) => v.every(x => Number.isFinite(x));
+
+/* ============ 1. the rig's geometry ============ */
+group('camera path');
+{
+	let monotonic = true, prevY = -Infinity, allFinite = true;
+	const v = new THREE.Vector3();
+	for (let i = 0; i <= 200; i++) {
+		const p = i / 200;
+		positionAt(p, v);
+		if (!finite(v.x, v.y, v.z, yawAt(p), pitchAt(p), radiusAt(p))) allFinite = false;
+		if (v.y <= prevY) monotonic = false;
+		prevY = v.y;
+	}
+	check('altitude rises strictly along the whole path', monotonic);
+	check('path, yaw, pitch and radius are finite everywhere', allFinite);
+	check('path starts at eye height on the mat', Math.abs(heightAt(0) - COLUMN.yMin) < 1e-6, `${heightAt(0)} m`);
+	check('path ends at the crown', Math.abs(heightAt(1) - COLUMN.yMax) < 1e-6, `${heightAt(1)} m`);
+
+	const turn = (yawAt(1) - yawAt(0)) / (Math.PI * 2);
+	check('climb turns less than one full revolution', turn > 0.2 && turn < 1.0, `${turn.toFixed(2)} turns`);
+
+	// A pure vertical dolly gives no parallax — the whole point of the helix.
+	const a = positionAt(0, new THREE.Vector3()), b = positionAt(1, new THREE.Vector3());
+	const lateral = Math.hypot(b.x - a.x, b.z - a.z);
+	check('path displaces laterally (parallax is possible)', lateral > 3, `${lateral.toFixed(1)} m`);
+
+	check('pitch starts below the horizon, ends above it',
+		pitchAt(0) < 0 && pitchAt(1) > 0,
+		`${THREE.MathUtils.radToDeg(pitchAt(0)).toFixed(1)}° → ${THREE.MathUtils.radToDeg(pitchAt(1)).toFixed(1)}°`);
+
+	check('the path never reaches the standing stones', pathClearance() > 3, `${pathClearance().toFixed(1)} m clear`);
+}
+
+/* ============ 2. stations ============ */
+group('stations');
+{
+	let ordered = true, inRange = true;
+	for (let i = 0; i < STATIONS.length; i++) {
+		const s = STATIONS[i];
+		if (s.p < -1e-9 || s.p > 1 + 1e-9) inRange = false;
+		if (i > 0 && s.p <= STATIONS[i - 1].p) ordered = false;
+	}
+	check('seven stations', STATIONS.length === 7);
+	check('station progress is ordered and within [0,1]', ordered && inRange);
+	check('root sits at p=0 and crown at p=1',
+		Math.abs(STATIONS[0].p) < 1e-9 && Math.abs(STATIONS[6].p - 1) < 1e-9);
+
+	// derived, not authored — moving a station must not desync the rail
+	const derived = STATIONS.every(s => Math.abs(heightAt(s.p) - s.y) < 1e-6);
+	check('station p is derived from its authored altitude', derived);
+
+	const gaps = STATIONS.slice(1).map((s, i) => s.y - STATIONS[i].y);
+	check('gaps widen with altitude (the climb opens out)',
+		gaps.every((g, i) => i === 0 || g > gaps[i - 1]), gaps.join(' / '));
+}
+
+/* ============ 3. the dawn ramp ============ */
+group('dawn ramp');
+{
+	const st = makeDawnState();
+	let elevRises = true, intensityRises = true, fogOpens = true, allFinite = true;
+	let prev = null;
+	for (let i = 0; i <= 100; i++) {
+		const s = sampleDawn(i / 100, st);
+		if (!finite(s.sunElev, s.sunI, s.fogNear, s.fogFar, s.exposure, s.bloom)) allFinite = false;
+		if (!finite(s.skyZenith.r, s.skyHorizon.g, s.sunColor.b, s.fog.r)) allFinite = false;
+		if (prev) {
+			if (s.sunElev < prev.elev - 1e-6) elevRises = false;
+			if (s.sunI   < prev.sunI - 1e-6) intensityRises = false;
+			if (s.fogFar < prev.fogFar - 1e-6) fogOpens = false;
+		}
+		prev = { elev: s.sunElev, sunI: s.sunI, fogFar: s.fogFar };
+	}
+	check('every sampled value is finite', allFinite);
+	check('the sun only ever rises', elevRises);
+	check('light only ever grows', intensityRises);
+	check('the world only ever opens (fog recedes)', fogOpens);
+
+	const bottom = sampleDawn(0, makeDawnState());
+	const top    = sampleDawn(1, makeDawnState());
+	check('starts before sunrise', bottom.sunElev < 0, `${bottom.sunElev}°`);
+	check('ends after sunrise', top.sunElev > 5, `+${top.sunElev}°`);
+	check('fog depth opens by more than 5×', top.fogFar / bottom.fogFar > 5,
+		`${bottom.fogFar} → ${top.fogFar} m`);
+
+	/* The payoff: the crown must actually face the sun. Measured in the
+	   world, between the camera's forward vector and the sun's horizontal
+	   direction — comparing the yaw and azimuth *numbers* only restates
+	   how SUN_AZIMUTH was defined and can never fail. */
+	const fwdTop = forwardAt(1, new THREE.Vector3());
+	const sunTop = sunPosition(16, 900, new THREE.Vector3());
+	const sunHoriz = new THREE.Vector3(sunTop.x, 0, sunTop.z).normalize();
+	const offBy = Math.acos(THREE.MathUtils.clamp(fwdTop.dot(sunHoriz), -1, 1));
+	check('the crown looks toward the sunrise', offBy < THREE.MathUtils.degToRad(25),
+		`${THREE.MathUtils.radToDeg(offBy).toFixed(1)}° off centre`);
+	check('but not straight into it', offBy > THREE.MathUtils.degToRad(3),
+		`${THREE.MathUtils.radToDeg(offBy).toFixed(1)}°`);
+
+	// clamping, not extrapolation, outside the domain
+	const under = sampleDawn(-0.5, makeDawnState()), over = sampleDawn(1.9, makeDawnState());
+	check('ramp clamps outside [0,1]', under.sunElev === bottom.sunElev && over.sunElev === top.sunElev);
+	check('keyframes are ordered', DAWN.every((k, i) => i === 0 || k.p > DAWN[i - 1].p));
+}
+
+/* ============ 4. breath ============ */
+group('breath');
+{
+	let inRange = true, min = 1, max = 0;
+	for (let i = 0; i < 600; i++) {
+		const b = breathAt(i * 0.05);
+		if (!(b >= -1e-6 && b <= 1 + 1e-6)) inRange = false;
+		min = Math.min(min, b); max = Math.max(max, b);
+	}
+	check('breath stays within [0,1]', inRange, `${min.toFixed(3)} … ${max.toFixed(3)}`);
+	check('breath uses its full range', min < 0.02 && max > 0.98);
+	check('rest is at the start of the cycle', breathAt(0) < 0.02);
+	check('peak lands at the top of the inhale', breathAt(BREATH.inhale) > 0.98, `${BREATH.inhale}s in`);
+	check('cycle repeats on period', Math.abs(breathAt(1.3) - breathAt(1.3 + BREATH.period)) < 1e-9);
+
+	// the exhale must be the longer half, or it reads as a machine
+	check('exhale is longer than inhale', BREATH.exhale > BREATH.inhale, `${BREATH.inhale}s / ${BREATH.exhale}s`);
+
+	// asymmetry measured where it actually lives: the peak sits earlier
+	// than the midpoint of the cycle, so the fall is longer than the rise
+	let peakT = 0, peakV = -1;
+	for (let i = 0; i < 2000; i++) {
+		const t = (i / 2000) * BREATH.period;
+		const v = breathAt(t);
+		if (v > peakV) { peakV = v; peakT = t; }
+	}
+	const peakFrac = peakT / BREATH.period;
+	check('the peak sits earlier than mid-cycle (the fall is the long half)',
+		peakFrac < 0.45, `peak at ${(peakFrac * 100).toFixed(0)}% of the cycle`);
+}
+
+/* ============ 5. the input governor ============ */
+group('input governor');
+{
+	const cam = new THREE.PerspectiveCamera(58, 1.6, 0.1, 2000);
+	const dom = document.createElement('div');
+	const rig = new Ascent(cam, dom, { reduced: false });
+
+	// a violent flick must not queue up the whole climb
+	for (let i = 0; i < 50; i++) rig.nudge(1.0);
+	check('a hard flick cannot outrun the governor', rig.target <= 0.0601,
+		`target ${rig.target.toFixed(4)} after 50 × full-scale nudges`);
+
+	// and it must not run backwards past the floor
+	for (let i = 0; i < 200; i++) rig.nudge(-1.0);
+	check('cannot descend below the root', rig.target >= -1e-9, `target ${rig.target.toFixed(4)}`);
+
+	// easing must converge, monotonically, without overshoot
+	rig.p = 0; rig.target = 0; rig.jumpTo(6);
+	let overshot = false, backwards = false, prevP = rig.p;
+	for (let i = 0; i < 900; i++) {
+		rig.update(1 / 60, i / 60);
+		if (rig.p > 1 + 1e-9) overshot = true;
+		if (rig.p < prevP - 1e-9) backwards = true;
+		prevP = rig.p;
+	}
+	check('easing converges on the target', Math.abs(rig.p - 1) < 1e-3, `p=${rig.p.toFixed(5)}`);
+	check('easing never overshoots', !overshot);
+	check('easing never reverses', !backwards);
+	check('camera ends at the crown', Math.abs(cam.position.y - COLUMN.yMax) < 0.6, `y=${cam.position.y.toFixed(2)}`);
+	check('station jump resolved to the crown', rig.station === 6);
+
+	// reduced motion must actually still the camera
+	const cam2 = new THREE.PerspectiveCamera(58, 1.6, 0.1, 2000);
+	const rig2 = new Ascent(cam2, document.createElement('div'), { reduced: true });
+	rig2.p = rig2.target = 0.5;
+	rig2.update(1 / 60, 1.0);
+	const y1 = cam2.position.y, fov1 = cam2.fov;
+	rig2.update(1 / 60, 3.7);
+	check('reduced motion stills the breath', Math.abs(cam2.position.y - y1) < 1e-9 && Math.abs(cam2.fov - fov1) < 1e-9);
+
+	rig.dispose(); rig2.dispose();
+}
+
+/* ============ 6. render ============ */
+group('render');
+{
+	const canvas = document.getElementById('c');
+	const warnings = [];
+	const realError = console.error, realWarn = console.warn;
+	console.error = (...a) => { warnings.push(a.join(' ')); realError.apply(console, a); };
+	console.warn  = (...a) => { warnings.push(a.join(' ')); realWarn.apply(console, a); };
+
+	let renderer = null;
+	try {
+		renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
+	} catch (e) { /* handled below */ }
+
+	if (!renderer) {
+		check('WebGL context available', false, 'cannot run render checks headlessly');
+	} else {
+		renderer.setSize(320, 200, false);
+		renderer.outputColorSpace = THREE.SRGBColorSpace;
+		renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+		const scene = new THREE.Scene();
+		const camera = new THREE.PerspectiveCamera(58, 320 / 200, 0.1, 2000);
+		const sky = createSky(900);
+		scene.add(sky);
+		const dawn = new DawnRig(scene, renderer, sky);
+		const { group: scaffold, rings, lamp, lampGlobe } = buildScaffold();
+		scene.add(scaffold);
+		const mist = createMist(5, 6, 96);
+		scene.add(mist);
+		const motes = createMotes(800, 0, COLUMN.yMax + 16, 70);
+		scene.add(motes);
+
+		const rig = new Ascent(camera, document.createElement('div'), { reduced: false });
+		/* Read back from the canvas, not from a WebGLRenderTarget.
+		   three.js switches tone mapping off whenever it renders into a
+		   render target — they are normally intermediate buffers, and the
+		   filmic curve belongs at the end of the chain. Measuring one
+		   therefore measures an image the visitor never sees: exposure has
+		   no effect on it at all. The canvas is the real output. */
+		const readCanvas = document.createElement('canvas');
+		readCanvas.width = 320; readCanvas.height = 200;
+		const readCtx = readCanvas.getContext('2d', { willReadFrequently: true });
+
+		function luminanceAt(p) {
+			rig.p = rig.target = p;
+			rig.update(1 / 60, 2.0);
+			dawn.apply(p, 0);
+			updateLamp(lamp, lampGlobe, p);
+			sky.position.copy(camera.position);
+			mist.userData.material.uniforms.uColor.value.copy(dawn.state.fog);
+			motes.userData.material.uniforms.uSunDir.value.copy(dawn.sunDirection);
+			renderer.render(scene, camera);
+			readCtx.drawImage(canvas, 0, 0);
+			const buf = readCtx.getImageData(0, 0, 320, 200).data;
+
+			// drawImage gives rows top-down, so the sky is the first third
+			const lum = (fromRow, toRow) => {
+				let s = 0, n = 0;
+				for (let y = fromRow; y < toRow; y++) for (let x = 0; x < 320; x++) {
+					const i = (y * 320 + x) * 4;
+					s += 0.2126 * buf[i] + 0.7152 * buf[i + 1] + 0.0722 * buf[i + 2]; n++;
+				}
+				return n ? s / n : 0;
+			};
+			return { whole: lum(0, 200), sky: lum(0, 67) };
+		}
+
+		const samples = [0, 0.05, 0.2, 0.4, 0.6, 0.8, 1].map(p => ({ p, ...luminanceAt(p) }));
+		const detail = samples.map(s => `${s.p}:${s.whole.toFixed(0)}`).join(' ');
+
+		check('no viewpoint renders black', samples.every(s => s.whole > 3), detail);
+		check('no viewpoint blows out to white', samples.every(s => s.whole < 250), detail);
+
+		/* The climb brightens monotonically *from the second sample on*.
+		   The root is deliberately exempt: a lamp burns beside the mat and
+		   dominates the near ground, so leaving it is a real dip — you are
+		   walking away from the only warm light in the world. The sunrise
+		   invariant proper lives in the ramp (sun elevation and intensity,
+		   both asserted monotonic above) and in the sky band below. */
+		const climb = samples.slice(1);
+		check('the climb brightens monotonically once past the lamp',
+			climb.every((s, i) => i === 0 || s.whole > climb[i - 1].whole), detail);
+
+		const skyDetail = samples.map(s => `${s.p}:${s.sky.toFixed(0)}`).join(' ');
+		check('the sky brightens monotonically once past the lamp',
+			climb.every((s, i) => i === 0 || s.sky > climb[i - 1].sky), skyDetail);
+
+		check('leaving the lamp dims the view without extinguishing it',
+			samples[1].whole < samples[0].whole && samples[1].whole > 3,
+			`${samples[0].whole.toFixed(1)} → ${samples[1].whole.toFixed(1)}`);
+
+		check('the crown is dramatically brighter than the root',
+			samples[6].whole / Math.max(samples[0].whole, 0.001) > 8,
+			`${(samples[6].whole / Math.max(samples[0].whole, 0.001)).toFixed(1)}×`);
+
+		const shaderErrors = warnings.filter(w => /shader|program|glsl/i.test(w));
+		check('all custom GLSL compiles', shaderErrors.length === 0,
+			shaderErrors.length ? shaderErrors[0].slice(0, 160) : 'sky, mist and motes');
+
+		// rings must respond to proximity, or arriving somewhere reads as nothing
+		const { updateRings } = await import('./js/scaffold.js');
+		updateRings(rings, STATIONS[3].p, 0);
+		const atHeart = rings[3].material.emissiveIntensity;
+		updateRings(rings, STATIONS[0].p, 0);
+		const awayFromHeart = rings[3].material.emissiveIntensity;
+		check('station thresholds respond to approach', atHeart > awayFromHeart * 1.8,
+			`${awayFromHeart.toFixed(2)} → ${atHeart.toFixed(2)}`);
+
+		renderer.dispose();
+	}
+
+	console.error = realError; console.warn = realWarn;
+}
+
+/* ============ 7. the mandala ============ */
+group('mandala — mappings');
+{
+	const { MANDALA, hourToRadius, radiusToHour, dayAngles, angleToDay, createMandala } =
+		await import('./js/mandala.js');
+	const { HOURS, DAYS, CLASSES, SESSIONS } = await import('./js/schedule-data.js');
+
+	// hour <-> radius round-trip
+	let hrOk = true;
+	for (let h = HOURS.min; h <= HOURS.max; h += 0.25) {
+		if (Math.abs(radiusToHour(hourToRadius(h)) - h) > 1e-9) hrOk = false;
+	}
+	check('hour and radius are exact inverses', hrOk);
+	check('06:00 sits on the inner rim', Math.abs(hourToRadius(HOURS.min) - MANDALA.rInner) < 1e-9);
+	check('21:00 sits on the time rim', Math.abs(hourToRadius(HOURS.max) - MANDALA.rTime) < 1e-9);
+	check('later in the day reads further out', hourToRadius(19) > hourToRadius(7));
+
+	// day <-> angle round-trip
+	let dayOk = true;
+	for (let i = 0; i < 7; i++) {
+		const { a0, a1 } = dayAngles(i);
+		if (angleToDay((a0 + a1) / 2) !== i) dayOk = false;
+	}
+	check('every day sector maps back to its own day', dayOk);
+
+	const mon = dayAngles(0);
+	check('Monday straddles the top of the wheel',
+		mon.a0 < Math.PI / 2 && mon.a1 >= Math.PI / 2 - 1e-9);
+	check('the week runs clockwise', dayAngles(1).a1 < dayAngles(0).a1);
+
+	// the sectors must tile the circle exactly, with no gap or overlap
+	let tiles = true;
+	for (let i = 0; i < 6; i++) {
+		if (Math.abs(dayAngles(i).a0 - dayAngles(i + 1).a1) > 1e-9) tiles = false;
+	}
+	check('the seven sectors tile the circle', tiles);
+}
+
+group('mandala — the wheel agrees with itself');
+{
+	const { MANDALA, hourToRadius, dayAngles, createMandala } = await import('./js/mandala.js');
+	const { CLASSES, SESSIONS, DAYS, HOURS } = await import('./js/schedule-data.js');
+	const m = createMandala();
+
+	/* The check that matters. Drawing and picking are two separate pieces
+	   of trigonometry over the same data; if they disagree by a sector the
+	   wheel still looks perfect and every click is wrong. So: take the
+	   centre of each arc as *drawn*, and ask the picker what is there. */
+	let hits = 0, misses = [];
+	for (const s of SESSIONS) {
+		const { a0, a1 } = dayAngles(s.day);
+		const phi = (a0 + a1) / 2;
+		const r = hourToRadius((s.start + s.end) / 2);
+		const got = m.locate(Math.cos(phi) * r, Math.sin(phi) * r);
+		if (got && got.session === s) hits++;
+		else misses.push(`${s.cls.name}/${DAYS[s.day].short}→${got?.cls?.name ?? 'nothing'}`);
+	}
+	check('every placed class picks back to itself', misses.length === 0,
+		misses.length ? misses.join(', ') : `${hits}/${SESSIONS.length} arcs`);
+
+	// and the gaps between classes must pick as empty, not as a neighbour
+	const empty = m.locate(
+		Math.cos((dayAngles(0).a0 + dayAngles(0).a1) / 2) * hourToRadius(15),
+		Math.sin((dayAngles(0).a0 + dayAngles(0).a1) / 2) * hourToRadius(15));
+	check('empty time picks as empty', empty && empty.day === 0 && empty.session === null);
+
+	check('outside the rim picks nothing', m.locate(MANDALA.rOuter + 2, 0) === null);
+	check('inside the eye picks nothing', m.locate(0.5, 0.5) === null);
+
+	// the texture must actually have been drawn
+	const c = m.texture.image;
+	const ictx = c.getContext('2d', { willReadFrequently: true });
+	const data = ictx.getImageData(0, 0, c.width, c.height).data;
+	let painted = 0;
+	for (let i = 3; i < data.length; i += 4 * 97) if (data[i] > 8) painted++;
+	check('the wheel is actually drawn', painted > 500, `${painted} sampled opaque texels`);
+
+	// the eye of the wheel must stay clear
+	const eye = ictx.getImageData(c.width / 2 - 4, c.height / 2 - 4, 8, 8).data;
+	let eyeInk = 0;
+	for (let i = 3; i < eye.length; i += 4) eyeInk += eye[i];
+	check('the eye of the wheel is empty', eyeInk === 0);
+
+	m.dispose();
+}
+
+group('mandala — placement in the world');
+{
+	const { MANDALA } = await import('./js/mandala.js');
+	const { DAYS, CLASSES, SESSIONS, HOURS } = await import('./js/schedule-data.js');
+	const { radiusAt } = await import('./js/config.js');
+
+	// the camera rises through the eye — a filled disc would intersect it
+	const sacralP = STATIONS[1].p;
+	const pathR = radiusAt(sacralP);
+	check('the ascent path passes through the eye of the wheel',
+		pathR < MANDALA.rInner - 1.5,
+		`path at r=${pathR.toFixed(2)}, eye r=${MANDALA.rInner}`);
+	check('the wheel sits at the sacral station',
+		Math.abs(MANDALA.y - STATIONS[1].y) < 1e-9);
+
+	// framing: a 30 m wheel has to fit a 58° field from the reading pose
+	const dist = Math.hypot(29, 8);
+	const halfFrame = dist * Math.tan(THREE.MathUtils.degToRad(58) / 2);
+	check('the reading pose frames the whole wheel', halfFrame > MANDALA.rOuter,
+		`half-frame ${halfFrame.toFixed(1)} m vs rim ${MANDALA.rOuter} m`);
+
+	/* The source content contains one genuine contradiction: Yin & Restore
+	   runs Sunday 18:00–19:30 against a studio that closes at 18:00. It is
+	   left in deliberately, so the assertion is that the wheel *catches* it
+	   rather than that it does not exist — a test tuned until the data looks
+	   clean would have thrown away the most useful thing here. */
+	const { CONFLICTS, conflictNote, classById } = await import('./js/schedule-data.js');
+	check('the wheel detects the studio-hours conflict in the source',
+		CONFLICTS.length === 1 && CONFLICTS[0].session.classId === 'yin',
+		CONFLICTS.map(x => `${x.session.cls.name} runs ${x.conflict.kind} ${x.conflict.bound}:00`).join(', '));
+	check('the conflict is explained in words for the panel',
+		/closes at 18:00 on Sunday/.test(conflictNote(classById('yin')) || ''),
+		conflictNote(classById('yin')) || '(none)');
+	check('classes without a conflict are not flagged',
+		CLASSES.filter(c => conflictNote(c)).length === 1);
+
+	// nothing may fall off the radial scale entirely, conflict or not
+	let onScale = true;
+	for (const s of SESSIONS) if (s.start < HOURS.min || s.end > HOURS.max) onScale = false;
+	check('every class fits the radial scale', onScale, `${HOURS.min}:00–${HOURS.max}:00`);
+
+	// same-day overlaps would draw on top of each other
+	let overlap = null;
+	for (let i = 0; i < SESSIONS.length; i++) for (let j = i + 1; j < SESSIONS.length; j++) {
+		const a = SESSIONS[i], b = SESSIONS[j];
+		if (a.day === b.day && a.start < b.end && b.start < a.end) overlap = `${a.cls.name} / ${b.cls.name}`;
+	}
+	check('no two classes share a day and an hour', !overlap, overlap || '');
+
+	check('all six classes are placed', new Set(SESSIONS.map(s => s.classId)).size === CLASSES.length,
+		`${SESSIONS.length} arcs from ${CLASSES.length} classes`);
+
+	// the wheel must show that the weekend is shorter — the thing a list cannot
+	const weekday = DAYS[0].close - DAYS[0].open;
+	check('the weekend reads as a shorter band than a weekday',
+		DAYS[5].close - DAYS[5].open < weekday && DAYS[6].close - DAYS[6].open < weekday,
+		`Mon ${weekday}h · Sat ${DAYS[5].close - DAYS[5].open}h · Sun ${DAYS[6].close - DAYS[6].open}h`);
+}
+
+group('focus pose');
+{
+	const cam = new THREE.PerspectiveCamera(58, 1.6, 0.1, 2000);
+	const rig = new Ascent(cam, document.createElement('div'), { reduced: false });
+	const { MANDALA } = await import('./js/mandala.js');
+	rig.p = rig.target = STATIONS[1].p;
+	rig.update(1 / 60, 0);
+	const onPath = cam.position.clone();
+
+	const pose = {
+		position: new THREE.Vector3(0, MANDALA.y + 29, 8),
+		lookAt:   new THREE.Vector3(0, MANDALA.y, 0),
+	};
+	rig.focusOn(pose);
+	for (let i = 0; i < 900; i++) rig.update(1 / 60, i / 60);
+	check('the camera reaches the reading pose', cam.position.distanceTo(pose.position) < 0.05,
+		`${cam.position.distanceTo(pose.position).toFixed(4)} m off`);
+
+	// and it must be looking at the wheel, not past it
+	const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+	const toWheel = pose.lookAt.clone().sub(pose.position).normalize();
+	check('the reading pose looks at the wheel', fwd.dot(toWheel) > 0.999,
+		`dot ${fwd.dot(toWheel).toFixed(5)}`);
+
+	// scrolling belongs to the wheel while reading
+	const before = rig.target;
+	for (let i = 0; i < 30; i++) rig.nudge(0.5);
+	check('the climb ignores scroll while reading', rig.target === before);
+
+	rig.releaseFocus();
+	for (let i = 0; i < 900; i++) rig.update(1 / 60, i / 60);
+	check('releasing returns the camera to the path', cam.position.distanceTo(onPath) < 0.35,
+		`${cam.position.distanceTo(onPath).toFixed(3)} m off`);
+	check('the climb resumes where it was left', Math.abs(rig.p - STATIONS[1].p) < 1e-6);
+
+	rig.dispose();
+}
+
+/* ============ 8. the cairn ============ */
+group('cairn — the stack');
+{
+	const { createCairn } = await import('./js/cairn.js');
+	const { PRINCIPLES } = await import('./js/principles-data.js');
+	const c = createCairn();
+
+	check('three principles, three stones', PRINCIPLES.length === 3 && c.stones.length === 3);
+	check('each stone carries one principle',
+		c.stones.every((m, i) => m.userData.principle === PRINCIPLES[i]));
+	check('the cairn is a human-sized object', c.height > 2.5 && c.height < 5,
+		`${c.height.toFixed(2)} m`);
+
+	/* The chain is the whole design: stone i must be a descendant of
+	   stone i-1's pivot, or tilt stops accumulating and the top stone
+	   sways no more than the bottom. */
+	let chained = true;
+	for (let i = 1; i < 3; i++) {
+		let node = c.pivots[i].node.parent, found = false;
+		while (node) { if (node === c.pivots[i - 1].node) { found = true; break; } node = node.parent; }
+		if (!found) chained = false;
+	}
+	check('each stone hangs off the one below it', chained);
+
+	// stones must sit ON each other, not intersect or float
+	c.group.updateMatrixWorld(true);
+	let contacts = [];
+	for (let i = 0; i < 3; i++) {
+		const g = c.stones[i].geometry;
+		const topLocal = g.boundingBox.max.y - g.boundingBox.min.y;
+		const nextBase = i < 2 ? c.pivots[i + 1].node.position.y : null;
+		if (nextBase !== null) contacts.push(Math.abs(nextBase - topLocal));
+	}
+	check('every stone rests exactly on the crown of the one below',
+		contacts.every(d => d < 1e-9), contacts.map(d => d.toExponential(1)).join(', '));
+
+	// geometry must be deterministic, or a prototype cannot be judged twice
+	const d = createCairn();
+	check('the cairn is identical run to run',
+		Math.abs(d.height - c.height) < 1e-12 &&
+		d.stones[2].geometry.attributes.position.getX(17) ===
+		c.stones[2].geometry.attributes.position.getX(17));
+	d.dispose();
+
+	c.dispose();
+}
+
+group('cairn — balance');
+{
+	const { createCairn } = await import('./js/cairn.js');
+	const c = createCairn();
+	const dt = 1 / 60;
+
+	// left alone it must actually move, or the metaphor is a still life
+	let t = 0, moved = 0;
+	for (let i = 0; i < 900; i++, t += dt) {
+		c.update(dt, t, Math.sin(t * 0.6), 0);
+		moved = Math.max(moved, Math.abs(c.pivots[2].tx));
+	}
+	check('unattended, the cairn is restless', moved > 0.01,
+		`top stone reaches ${THREE.MathUtils.radToDeg(moved).toFixed(1)}°`);
+
+	// but never so restless that it looks broken
+	check('the sway stays within a few degrees',
+		moved < THREE.MathUtils.degToRad(14),
+		`${THREE.MathUtils.radToDeg(moved).toFixed(1)}°`);
+
+	/* Disturbance must grow up the stack. This is the property the nested
+	   pivots exist to produce, and it is invisible in a screenshot. */
+	const peak = [0, 0, 0];
+	for (let i = 0; i < 1800; i++, t += dt) {
+		c.update(dt, t, Math.sin(t * 0.6), 0);
+		for (let s = 0; s < 3; s++) peak[s] = Math.max(peak[s], Math.abs(c.pivots[s].tx));
+	}
+	check('each stone sways more than the one beneath it',
+		peak[2] > peak[1] && peak[1] > peak[0],
+		peak.map(v => THREE.MathUtils.radToDeg(v).toFixed(1) + '°').join(' < '));
+
+	// attention settles it
+	for (let i = 0; i < 1500; i++, t += dt) c.update(dt, t, Math.sin(t * 0.6), 1);
+	const rest = Math.max(...c.pivots.map(p => Math.abs(p.tx) + Math.abs(p.tz)));
+	check('attention brings the cairn to rest', rest < 0.004,
+		`residual ${THREE.MathUtils.radToDeg(rest).toFixed(3)}°`);
+	check('the readout agrees that it is held', c.unrest < 0.02, `unrest ${c.unrest.toFixed(4)}`);
+
+	// and it lets go again
+	for (let i = 0; i < 600; i++, t += dt) c.update(dt, t, Math.sin(t * 0.6), 0);
+	check('released, it becomes restless again',
+		Math.max(...c.pivots.map(p => Math.abs(p.tx))) > 0.004);
+
+	// nothing may run away
+	let finite = true;
+	for (let i = 0; i < 3000; i++, t += dt) {
+		c.update(dt, t, Math.sin(t * 0.6), 0);
+		for (const p of c.pivots) if (!Number.isFinite(p.tx) || !Number.isFinite(p.vx)) finite = false;
+	}
+	check('the simulation is stable over long runs', finite);
+
+	c.dispose();
+}
+
+group('cairn — placement in the world');
+{
+	const { createCairn } = await import('./js/cairn.js');
+	const { aheadOf, forwardAt, positionAt, radiusAt, COLUMN } = await import('./js/config.js');
+	const c = createCairn();
+	const heart = STATIONS[3];
+	const at = aheadOf(heart.p, 8.5, new THREE.Vector3());
+
+	// it must sit outside the helix, or the visitor climbs through it
+	const rCairn = Math.hypot(at.x, at.z);
+	check('the cairn stands clear of the whole climb',
+		rCairn > COLUMN.rTop + 2,
+		`cairn at r=${rCairn.toFixed(1)}, path reaches r=${COLUMN.rTop}`);
+
+	// and inside the standing stones, which start at r=16
+	check('the cairn stands clear of the standing stones', rCairn < 16 - 1,
+		`r=${rCairn.toFixed(1)}`);
+
+	// it has to actually be in front of the visitor at the heart
+	const eye = positionAt(heart.p, new THREE.Vector3());
+	const fwd = forwardAt(heart.p, new THREE.Vector3());
+	const toCairn = at.clone().sub(eye).normalize();
+	check('the cairn is in front of the visitor at the heart', fwd.dot(toCairn) > 0.99,
+		`dot ${fwd.dot(toCairn).toFixed(4)}`);
+
+	// framed from the reading pose
+	const centre = new THREE.Vector3(at.x, heart.y, at.z);
+	const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
+	const pose = centre.clone().addScaledVector(fwd, -6.2).addScaledVector(right, 2.6);
+	const dist = pose.distanceTo(centre);
+	const halfFrame = dist * Math.tan(THREE.MathUtils.degToRad(58) / 2);
+	check('the reading pose frames the whole cairn', halfFrame > c.height * 0.5 + 0.8,
+		`half-frame ${halfFrame.toFixed(1)} m vs half-height ${(c.height / 2).toFixed(1)} m`);
+	check('the reading pose is not inside the cairn', dist > 4, `${dist.toFixed(1)} m back`);
+
+	// the mandala is a wide annulus at a lower altitude — they must not meet
+	const { MANDALA } = await import('./js/mandala.js');
+	const cairnBase = heart.y - c.height * 0.5;
+	check('the cairn clears the schedule wheel below it',
+		cairnBase > MANDALA.y + 5,
+		`cairn base y=${cairnBase.toFixed(1)}, wheel y=${MANDALA.y}`);
+
+	c.dispose();
+}
+
+/* ============ 9. the crown ============ */
+group('crown — the summit');
+{
+	const { createCrown, CROWN } = await import('./js/crown.js');
+	const { SUN_AZIMUTH: AZ, positionAt: posAt, forwardAt: fwdAt } = await import('./js/config.js');
+	const c = createCrown();
+	c.group.updateMatrixWorld(true);
+
+	// the terrace is centred where the visitor actually stands
+	const eye = posAt(1, new THREE.Vector3());
+	check('the summit is under the end of the path',
+		Math.hypot(c.group.position.x - eye.x, c.group.position.z - eye.z) < 0.01,
+		`offset ${Math.hypot(c.group.position.x - eye.x, c.group.position.z - eye.z).toFixed(4)} m`);
+	check('the summit sits at the crown altitude', Math.abs(c.group.position.y - COLUMN.yMax) < 1e-9);
+
+	// standing on it, not floating over it
+	const deckTop = c.group.position.y - 1.75 + 0.55;
+	check('the deck is just under eye height', deckTop < COLUMN.yMax && deckTop > COLUMN.yMax - 2,
+		`deck top y=${deckTop.toFixed(2)}, eye y=${COLUMN.yMax}`);
+
+	/* The threshold has to frame the sun, not sit off to one side. Measured
+	   from the visitor: the gate's bearing and the sun's must agree. */
+	const gateWorld = new THREE.Vector3();
+	c.gate.getWorldPosition(gateWorld);
+	const toGate = gateWorld.clone().sub(eye).setY(0).normalize();
+	const sunHz = new THREE.Vector3(Math.cos(AZ), 0, Math.sin(AZ)).normalize();
+	const gateOff = Math.acos(THREE.MathUtils.clamp(toGate.dot(sunHz), -1, 1));
+	check('the threshold stands on the sun\'s bearing',
+		gateOff < THREE.MathUtils.degToRad(12),
+		`${THREE.MathUtils.radToDeg(gateOff).toFixed(1)}° off`);
+
+	// and it has to be in front of the visitor, not behind
+	const fwd = fwdAt(1, new THREE.Vector3());
+	check('the threshold is in front of the visitor',
+		fwd.dot(toGate) > 0.85, `dot ${fwd.dot(toGate).toFixed(3)}`);
+
+	// the gate has to be tall and wide enough to read as a threshold
+	/* Nothing of the climb's own furniture may sit in the arrival shot.
+	   The station ring is centred on the path, so at the summit — where the
+	   visitor stops rather than passes through — it hung edge-on across the
+	   middle of the frame. */
+	const { buildScaffold: bs } = await import('./js/scaffold.js');
+	const { rings: allRings } = bs();
+	check('no station ring is left at the summit',
+		allRings.every(r => r.userData.station.id !== 'crown'),
+		`${allRings.length} rings, for ${STATIONS.length} stations`);
+	check('every other station still has one', allRings.length === STATIONS.length - 1);
+
+	check('the threshold is a gate, not a doorframe',
+		CROWN.gateWidth > 4 && CROWN.gateHeight > 5,
+		`${CROWN.gateWidth} × ${CROWN.gateHeight} m`);
+
+	// the mat returns, which is the whole membership argument in an object
+	const matWorld = new THREE.Vector3();
+	c.mat.getWorldPosition(matWorld);
+	check('a mat is laid at the summit', matWorld.y < COLUMN.yMax && matWorld.y > COLUMN.yMax - 2);
+	check('the mat is between the visitor and the gate',
+		eye.distanceTo(matWorld) < eye.distanceTo(gateWorld),
+		`mat ${eye.distanceTo(matWorld).toFixed(1)} m, gate ${eye.distanceTo(gateWorld).toFixed(1)} m`);
+
+	// first light only once the sun is actually up
+	const st = makeDawnState();
+	c.update(sampleDawn(0, st), 0);
+	const dark = c.group.children.find(o => o.material?.uniforms?.uStrength)?.material.uniforms.uStrength.value;
+	c.update(sampleDawn(1, st), 0);
+	const bright = c.group.children.find(o => o.material?.uniforms?.uStrength)?.material.uniforms.uStrength.value;
+	check('first light on the stone only arrives with the sun',
+		dark === 0 && bright > 0.2, `${dark} → ${bright.toFixed(2)}`);
+
+	c.dispose();
+}
+
+group('crown — arrival');
+{
+	const { Arrival } = await import('./js/crown.js');
+	const dt = 1 / 60;
+	const a = new Arrival();
+	let shown = 0, hidden = 0;
+	a.onShow = () => shown++;
+	a.onHide = () => hidden++;
+
+	/* One monotonic clock throughout. The previous version of this test
+	   jumped time backwards between phases, which manufactured a falling
+	   breath edge that could not happen in the loop — the failure it
+	   reported was real, but not for the reason it claimed. */
+	let t = 0;
+	const step = (p, speed) => { t += dt; a.update(dt, p, speed, breathAt(t)); };
+
+	for (let i = 0; i < 600; i++) step(0.6, 0);
+	check('the invitation never appears part-way up', shown === 0);
+
+	for (let i = 0; i < 600; i++) step(1, 0.05);
+	check('the invitation waits until the visitor has stopped', shown === 0);
+
+	// arrive and hold still
+	const arrivedAt = t;
+	let firedAt = null;
+	for (let i = 0; i < 1800 && firedAt === null; i++) {
+		step(1, 0);
+		if (shown === 1) firedAt = t;
+	}
+	check('the invitation arrives once the visitor is still', shown === 1);
+
+	const wait = firedAt - arrivedAt;
+	check('the wait is a real pause, not a frame', wait >= a.minWait,
+		`${wait.toFixed(1)} s`);
+	check('the wait never becomes an awkward silence', wait < 7,
+		`${wait.toFixed(1)} s`);
+
+	/* It lands on the turn — the first frame the breath stops rising, at
+	   the very top. Not somewhere down the exhale: the instant of letting
+	   go is the moment, and it is the same moment every time. */
+	const justBefore = breathAt(firedAt - dt), atFire = breathAt(firedAt);
+	check('it lands as the breath turns over', atFire < justBefore && atFire > 0.9,
+		`${justBefore.toFixed(5)} → ${atFire.toFixed(5)}, at the top of the breath`);
+
+	// and only once
+	for (let i = 0; i < 1200; i++) step(1, 0);
+	check('it is offered once, not on every exhale', shown === 1);
+
+	// leaving withdraws it
+	step(0.9, -0.02);
+	check('leaving the summit withdraws the invitation', hidden === 1 && a.state === 'below');
+
+	// and returning starts the wait over rather than snapping back
+	for (let i = 0; i < 600; i++) step(0.9, -0.02);
+	const before = shown;
+	step(1, 0);
+	check('returning does not re-fire instantly', shown === before);
+
+	let refiredAt = null;
+	for (let i = 0; i < 1800 && refiredAt === null; i++) {
+		step(1, 0);
+		if (shown > before) refiredAt = t;
+	}
+	check('returning offers it again after the same pause',
+		refiredAt !== null && shown === before + 1);
+
+	/* Worst case: arriving at every phase of the cycle must always be
+	   bounded. A beat that occasionally takes fifteen seconds reads as a
+	   bug however good it is on average. */
+	let worst = 0;
+	for (let phase = 0; phase < 60; phase++) {
+		const b = new Arrival();
+		let fired = null, tt = phase * (BREATH.period / 60);
+		const start = tt;
+		b.onShow = () => { fired = tt; };
+		for (let i = 0; i < 2400 && fired === null; i++) {
+			tt += dt;
+			b.update(dt, 1, 0, breathAt(tt));
+		}
+		if (fired !== null) worst = Math.max(worst, fired - start);
+	}
+	check('the pause is bounded from every arrival phase', worst < 7,
+		`worst ${worst.toFixed(1)} s across 60 phases`);
+}
+
+/* ============ 10. savasana ============ */
+group('savasana — lying down');
+{
+	const { createCrown } = await import('./js/crown.js');
+	const { savasanaPose, applyRest } = await import('./js/savasana.js');
+	const crown = createCrown();
+	crown.group.updateMatrixWorld(true);
+
+	const pose = savasanaPose(crown);
+	const matWorld = new THREE.Vector3();
+	crown.mat.getWorldPosition(matWorld);
+
+	check('savasana lies on the mat the crown already laid',
+		Math.hypot(pose.position.x - matWorld.x, pose.position.z - matWorld.z) < 0.01,
+		`${Math.hypot(pose.position.x - matWorld.x, pose.position.z - matWorld.z).toFixed(4)} m off`);
+	check('the eye is at lying height, not standing',
+		pose.position.y - matWorld.y > 0.1 && pose.position.y - matWorld.y < 0.5,
+		`${(pose.position.y - matWorld.y).toFixed(2)} m above the mat`);
+	check('savasana is far below where you stood',
+		COLUMN.yMax - pose.position.y > 0.8,
+		`${(COLUMN.yMax - pose.position.y).toFixed(2)} m lower`);
+
+	// the gaze must go up, but not so far up that lookAt degenerates
+	const gaze = pose.lookAt.clone().sub(pose.position).normalize();
+	const elev = THREE.MathUtils.radToDeg(Math.asin(gaze.y));
+	check('the gaze is unmistakably upward', elev > 60, `${elev.toFixed(1)}°`);
+	check('the gaze avoids the vertical singularity', elev < 88, `${elev.toFixed(1)}°`);
+
+	// a lookAt straight up would produce a degenerate basis; this must not
+	const m = new THREE.Matrix4().lookAt(pose.position, pose.lookAt, new THREE.Vector3(0, 1, 0));
+	const q = new THREE.Quaternion().setFromRotationMatrix(m);
+	const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(q);
+	check('the resting orientation is well-defined',
+		Number.isFinite(fwd.x) && Number.isFinite(fwd.y) && fwd.dot(gaze) > 0.999,
+		`dot ${fwd.dot(gaze).toFixed(5)}`);
+
+	crown.dispose();
+}
+
+group('savasana — what rest changes');
+{
+	const { applyRest } = await import('./js/savasana.js');
+	const { createMist, createMotes } = await import('./js/dawn.js');
+
+	const mist = createMist(3, 6, 96);
+	const motes = createMotes(200, 0, 150, 70);
+	const fakeRenderer = { toneMappingExposure: 1 };
+	const fakeScene = { fog: { far: 100 } };
+	const bloom = { strength: 0.3 };
+	const st = sampleDawn(1, makeDawnState());
+
+	const base = { mistOpacity: 0.2, gain: 1.0 };
+	const run = (rest) => {
+		mist.userData.material.uniforms.uOpacity.value = base.mistOpacity;
+		motes.userData.material.uniforms.uGain.value = base.gain;
+		fakeRenderer.toneMappingExposure = st.exposure;
+		fakeScene.fog.far = st.fogFar;
+		bloom.strength = st.bloom;
+		applyRest(rest, { renderer: fakeRenderer, scene: fakeScene, mist, motes,
+			bloomPass: bloom, dawnState: st });
+		return {
+			exposure: fakeRenderer.toneMappingExposure, fogFar: fakeScene.fog.far,
+			mist: mist.userData.material.uniforms.uOpacity.value,
+			gain: motes.userData.material.uniforms.uGain.value,
+			bloom: bloom.strength,
+		};
+	};
+
+	const none = run(0), full = run(1);
+	check('rest of zero changes nothing',
+		none.exposure === st.exposure && none.fogFar === st.fogFar &&
+		none.mist === base.mistOpacity && none.gain === base.gain);
+	check('the light opens as you let go', full.exposure > none.exposure,
+		`${none.exposure.toFixed(2)} → ${full.exposure.toFixed(2)}`);
+	check('the world widens', full.fogFar > none.fogFar,
+		`${none.fogFar} → ${full.fogFar.toFixed(0)} m`);
+	check('the weather settles', full.mist < none.mist * 0.3,
+		`${none.mist.toFixed(3)} → ${full.mist.toFixed(3)}`);
+	check('the motes are all that is left moving', full.gain > none.gain,
+		`${none.gain.toFixed(2)} → ${full.gain.toFixed(2)}`);
+
+	// monotonic, so lying down never flickers
+	let mono = true, prev = null;
+	for (let i = 0; i <= 20; i++) {
+		const v = run(i / 20);
+		if (prev && (v.exposure < prev.exposure - 1e-9 || v.mist > prev.mist + 1e-9)) mono = false;
+		prev = v;
+	}
+	check('every change is monotonic in rest', mono);
+
+	mist.userData.material.dispose();
+	motes.userData.material.dispose();
+}
+
+group('savasana — the input');
+{
+	const cam = new THREE.PerspectiveCamera(58, 1.6, 0.1, 2000);
+	const rig = new Ascent(cam, document.createElement('div'), {});
+	const { createCrown } = await import('./js/crown.js');
+	const { savasanaPose } = await import('./js/savasana.js');
+	const crown = createCrown();
+	crown.group.updateMatrixWorld(true);
+	rig.setRestPose(savasanaPose(crown));
+
+	/* Part-way up, forward input must climb rather than lie you down —
+	   otherwise the coda would fire in the middle of the ascent. */
+	rig.p = rig.target = 0.5;
+	for (let i = 0; i < 20; i++) rig.nudge(0.02);
+	check('scrolling part-way up never starts the coda', rig.restTarget === 0);
+
+	// at the top it does, and commits rather than needing to be held
+	rig.p = rig.target = 1;
+	for (let i = 0; i < 3; i++) { rig.nudge(0.02); rig.update(1 / 60, i / 60); }
+	check('a few scrolls at the summit commit to lying down', rig.restTarget === 1,
+		`restTarget ${rig.restTarget} after 3 nudges`);
+
+	/* Committing is instant; arriving is not. However hard the input, the
+	   settle is the slowest ease in the rig and cannot be hurried. */
+	const r2 = new Ascent(new THREE.PerspectiveCamera(), document.createElement('div'), {});
+	r2.p = r2.target = 1;
+	for (let i = 0; i < 60; i++) r2.nudge(1.0);
+	for (let i = 0; i < 60; i++) r2.update(1 / 60, i / 60);      // one second
+	check('rest cannot be rushed however hard you scroll', r2.rest < 0.55,
+		`rest ${r2.rest.toFixed(2)} one second after 60 full-scale nudges`);
+	let sec = 0;
+	while (r2.rest < 0.99 && sec < 30) { r2.update(1 / 60, sec); sec += 1 / 60; }
+	check('lying down takes several seconds', sec > 3 && sec < 12, `${sec.toFixed(1)} s`);
+	r2.dispose();
+
+	// settle all the way and check the camera actually arrives on the mat
+	rig.restTarget = 1;
+	for (let i = 0; i < 1800; i++) rig.update(1 / 60, i / 60);
+	check('the camera settles onto the mat', rig.rest > 0.999 && cam.position.y < COLUMN.yMax - 0.8,
+		`eye y=${cam.position.y.toFixed(2)}`);
+	const up = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+	check('and ends looking at the sky', up.y > 0.85, `gaze y=${up.y.toFixed(3)}`);
+
+	/* Scrolling back must sit you up before it starts descending, or the
+	   visitor travels down the column while still flat on their back. */
+	const pBefore = rig.target;
+	rig.nudge(-0.02);
+	check('scrolling back sits you up before it descends',
+		rig.restTarget < 1 && rig.target === pBefore,
+		`rest ${rig.restTarget.toFixed(2)}, p target ${rig.target.toFixed(3)}`);
+	rig.nudge(-0.02);
+	check('sitting up commits too', rig.restTarget === 0);
+
+	// once rest is spent, the descent resumes
+	rig.rest = rig.restTarget = 0;
+	rig.nudge(-0.02);
+	check('with rest spent, the descent resumes', rig.target < 1);
+
+	rig.dispose(); crown.dispose();
+}
+
+/* ============ summary ============ */
+document.getElementById('summary').innerHTML =
+	fail === 0
+		? `<span class="pass">All ${pass} checks passed.</span>`
+		: `<span class="fail">${fail} failed</span> · <span class="pass">${pass} passed</span>`;
+</script>
+</body>
+</html>

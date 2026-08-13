@@ -1,0 +1,11 @@
+{
+	"version": "0.0.1",
+	"configurations": [
+		{
+			"name": "ohm-static",
+			"runtimeExecutable": "python",
+			"runtimeArgs": [".claude/serve.py", "8131"],
+			"port": 8131
+		}
+	]
+}

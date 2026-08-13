@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>Ohm — Ascent · prototype</title>
+	<meta name="description" content="A breath-paced climb through the seven centres, lit by one continuous sunrise. Camera rig and dawn lighting prototype.">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Lora:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="css/immersive.css">
+
+	<script type="importmap">
+	{
+		"imports": {
+			"three": "./vendor/three/three.module.js",
+			"three/addons/": "./vendor/three/addons/"
+		}
+	}
+	</script>
+</head>
+<body>
+
+	<canvas id="scene"></canvas>
+
+	<!-- ============ LOADER ============ -->
+	<div id="loader">
+		<div class="load-symbol">ॐ</div>
+		<span class="load-kicker">Ohm · prototype</span>
+		<h1 class="load-brand">Ascent</h1>
+		<p>Seven centres, one practice — climbed rather than read. The sun rises because you do. Scroll gently; the climb will not be hurried.</p>
+		<button id="begin">Begin at the root</button>
+		<p class="load-hint">Scroll or drag to rise &middot; arrow keys &middot; click a centre to travel</p>
+	</div>
+
+	<!-- ============ HUD ============ -->
+	<div id="hud">
+		<div class="hud-top">
+			<span class="hud-brand">Ohm</span>
+			<a class="hud-exit" href="../index.html">&larr; Classic site</a>
+		</div>
+
+		<div class="hud-meta">
+			<div>altitude &nbsp;<b id="alt">2 m</b></div>
+			<div>light &nbsp;<b id="phase">blue hour</b></div>
+			<div id="balance-row" style="display:none">balance &nbsp;<b id="balance">restless</b></div>
+		</div>
+
+		<ul id="legend"></ul>
+
+		<div class="hud-where">
+			<div id="station-name"></div>
+			<div id="station-holds"></div>
+		</div>
+
+		<ul id="rail"></ul>
+
+		<div id="prompt"></div>
+
+		<div id="breathe"></div>
+		<div class="breathe-cap">breathe</div>
+	</div>
+
+	<!-- ============ CLASS PANEL ============ -->
+	<aside id="panel">
+		<button type="button" id="panel-close" aria-label="Close">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+				<path d="M6 6l12 12M18 6 6 18" />
+			</svg>
+		</button>
+		<div id="panel-num"></div>
+		<h2 id="panel-name"></h2>
+		<div id="panel-kind"></div>
+		<div id="panel-when"></div>
+		<p id="panel-note"></p>
+		<div id="panel-flag"></div>
+		<button type="button" id="panel-reserve">Reserve a place</button>
+	</aside>
+
+	<!-- ============ THE INVITATION ============
+	     Real markup, not canvas. It is the one thing here anybody is meant
+	     to act on, so it needs a focusable button and readable text whether
+	     or not the 3D ever starts. -->
+	<section id="invitation" aria-labelledby="inv-title">
+		<div class="inv-words">
+			<div class="inv-eyebrow">Membership</div>
+			<h2 id="inv-title">A practice you can <em>return to</em>, daily.</h2>
+			<p>Unlimited classes, priority booking on workshops, two complimentary guest
+				passes per month, and ten percent off everything in the boutique. The most
+				committed way to step onto the mat.</p>
+		</div>
+
+		<div class="inv-offer">
+			<div class="inv-label">Unlimited Membership</div>
+			<div class="inv-price">$129<small>/month</small></div>
+			<div class="inv-note">Billed monthly. Cancel anytime, with no fee.</div>
+			<ul class="inv-list">
+				<li>All classes &amp; workshops included</li>
+				<li>Priority booking, 14 days ahead</li>
+				<li>Two guest passes each month</li>
+				<li>10% off boutique &amp; private sessions</li>
+			</ul>
+			<button type="button" id="inv-cta">Become a Member</button>
+			<div class="inv-alt">New to the studio? <em>Two weeks unlimited for $40.</em></div>
+		</div>
+	</section>
+
+	<!-- ============ THE CLOSE ============
+	     Arrives in savasana. Kept light and centred — the invitation is the
+	     dense surface, this one is the room emptying out. -->
+	<footer id="close">
+		<div class="close-symbol">ॐ</div>
+		<div class="close-tagline">Honing the balance.</div>
+		<p class="close-desc">A contemporary yoga and pilates studio offering professional
+			instruction to those seeking balance of body, mind, and spirit.</p>
+
+		<div class="close-cols">
+			<div class="close-col">
+				<h4>Studio</h4>
+				<ul>
+					<li>Classes</li><li>Workshops</li><li>Private Sessions</li>
+					<li>Teacher Training</li><li>Membership</li><li>Gift Cards</li>
+				</ul>
+			</div>
+			<div class="close-col">
+				<h4>About</h4>
+				<ul>
+					<li>Our Story</li><li>Instructors</li><li>Philosophy</li>
+					<li>Boutique</li><li>Contact</li><li>FAQ</li>
+				</ul>
+			</div>
+			<div class="close-col">
+				<h4>Studio Hours</h4>
+				<div class="close-hours">
+					<div><span>Mon – Fri</span><span>06:00 – 21:00</span></div>
+					<div><span>Saturday</span><span>08:00 – 19:00</span></div>
+					<div><span>Sunday</span><span>09:00 – 18:00</span></div>
+				</div>
+			</div>
+		</div>
+
+		<div class="close-bottom">
+			<span>&copy; 2026 Ohm Studio &middot; University of Arizona</span>
+			<a href="../index.html">Return to the classic site &rarr;</a>
+		</div>
+	</footer>
+
+	<!-- ============ NO WEBGL ============ -->
+	<div id="nowebgl">
+		<h1>This ascent needs WebGL</h1>
+		<p>Your browser or device could not start a 3D context. Everything here is also available as a traditional page.</p>
+		<a href="../index.html">Visit the classic site &rarr;</a>
+	</div>
+
+	<script type="module" src="js/main.js"></script>
+</body>
+</html>

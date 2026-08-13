@@ -1,0 +1,737 @@
+/* ============================================================
+   Ohm — Ascent · prototype chrome
+   Palette lifted straight from the classic site so the two read
+   as one brand.
+   ============================================================ */
+:root {
+	--ink: #2a261f;
+	--ink-deep: #1a1612;
+	--sand: #efe6d5;
+	--paper: #f9f3e6;
+	--cream: #fdfaf2;
+	--clay: #b87a5a;
+	--clay-soft: #d4a085;
+	--clay-deep: #8a5638;
+	--sage-soft: #a3aa8e;
+	--display: 'Cormorant Garamond', Garamond, serif;
+	--serif: 'Lora', Georgia, serif;
+	--sans: 'Manrope', system-ui, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+	background: #0f1218;
+	color: var(--cream);
+	font-family: var(--serif);
+	-webkit-font-smoothing: antialiased;
+	overscroll-behavior: none;
+}
+
+#scene {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+	touch-action: none;
+	cursor: ns-resize;
+}
+
+/* ================= LOADER ================= */
+#loader {
+	position: fixed;
+	inset: 0;
+	z-index: 60;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 32px;
+	background: #0f1218;
+	transition: opacity 0.9s ease;
+}
+#loader.gone { opacity: 0; pointer-events: none; }
+
+.load-symbol {
+	font-family: var(--display);
+	font-size: 3.2rem;
+	color: var(--clay-soft);
+	line-height: 1;
+	margin-bottom: 20px;
+}
+.load-brand {
+	font-family: var(--display);
+	font-weight: 400;
+	font-size: clamp(2.6rem, 7vw, 4.4rem);
+	letter-spacing: 0.4em;
+	padding-left: 0.4em;
+	text-transform: uppercase;
+	color: var(--cream);
+	line-height: 1;
+}
+.load-kicker {
+	font-family: var(--sans);
+	font-size: 0.68rem;
+	letter-spacing: 0.34em;
+	text-transform: uppercase;
+	color: var(--sage-soft);
+	margin-bottom: 26px;
+}
+#loader p {
+	max-width: 46ch;
+	margin: 26px 0 34px;
+	font-size: 1.02rem;
+	line-height: 1.85;
+	color: rgba(253, 250, 242, 0.62);
+}
+#begin {
+	font-family: var(--sans);
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+	color: var(--cream);
+	background: transparent;
+	border: 1px solid rgba(212, 160, 133, 0.55);
+	padding: 15px 34px;
+	cursor: pointer;
+	transition: background 0.4s ease, border-color 0.4s ease;
+}
+#begin:hover { background: rgba(212, 160, 133, 0.14); border-color: var(--clay-soft); }
+.load-hint {
+	font-family: var(--sans) !important;
+	font-size: 0.66rem !important;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: rgba(163, 170, 142, 0.7) !important;
+	margin: 30px 0 0 !important;
+}
+
+/* ================= HUD ================= */
+#hud {
+	position: fixed;
+	inset: 0;
+	z-index: 30;
+	pointer-events: none;
+}
+#hud button { pointer-events: auto; }
+
+.hud-top {
+	position: absolute;
+	top: 26px; left: 34px; right: 34px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.hud-brand {
+	font-family: var(--display);
+	font-size: 1.2rem;
+	letter-spacing: 0.4em;
+	padding-left: 0.4em;
+	text-transform: uppercase;
+	color: rgba(253, 250, 242, 0.9);
+}
+.hud-exit {
+	pointer-events: auto;
+	font-family: var(--sans);
+	font-size: 0.64rem;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: rgba(253, 250, 242, 0.55);
+	text-decoration: none;
+	transition: color 0.3s ease;
+}
+.hud-exit:hover { color: var(--clay-soft); }
+
+/* ---- where you are ---- */
+.hud-where {
+	position: absolute;
+	left: 34px;
+	bottom: 34px;
+	max-width: 34ch;
+}
+#station-name {
+	font-family: var(--display);
+	font-size: 2.1rem;
+	line-height: 1.15;
+	color: var(--cream);
+}
+#station-name em {
+	font-style: normal;
+	display: block;
+	font-family: var(--sans);
+	font-size: 0.64rem;
+	font-weight: 500;
+	letter-spacing: 0.28em;
+	text-transform: uppercase;
+	color: var(--clay-soft);
+	margin-top: 8px;
+}
+#station-holds {
+	font-size: 0.9rem;
+	line-height: 1.7;
+	color: rgba(253, 250, 242, 0.5);
+	margin-top: 12px;
+}
+
+.hud-meta {
+	position: absolute;
+	left: 34px;
+	top: 50%;
+	transform: translateY(-50%);
+	font-family: var(--sans);
+	font-size: 0.62rem;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: rgba(253, 250, 242, 0.4);
+	line-height: 2.2;
+}
+.hud-meta b { color: var(--clay-soft); font-weight: 500; }
+
+/* ---- the spine ---- */
+#rail {
+	position: absolute;
+	right: 34px;
+	top: 50%;
+	transform: translateY(-50%);
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+#rail button {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 14px;
+	width: 100%;
+	background: none;
+	border: 0;
+	padding: 7px 0;
+	cursor: pointer;
+	font: inherit;
+	color: inherit;
+}
+.rail-label {
+	font-family: var(--display);
+	font-size: 0.95rem;
+	color: rgba(253, 250, 242, 0.34);
+	text-align: right;
+	transition: color 0.5s ease;
+	line-height: 1.2;
+}
+.rail-label em {
+	display: block;
+	font-style: normal;
+	font-family: var(--sans);
+	font-size: 0.54rem;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	color: rgba(253, 250, 242, 0.22);
+	transition: color 0.5s ease;
+}
+.rail-dot {
+	width: 7px; height: 7px;
+	border-radius: 50%;
+	border: 1px solid rgba(253, 250, 242, 0.35);
+	flex: none;
+	transition: background 0.5s ease, border-color 0.5s ease, transform 0.5s ease;
+}
+#rail li.on .rail-label { color: var(--cream); }
+#rail li.on .rail-label em { color: var(--clay-soft); }
+#rail li.on .rail-dot { background: var(--clay-soft); border-color: var(--clay-soft); transform: scale(1.4); }
+#rail button:hover .rail-label { color: rgba(253, 250, 242, 0.75); }
+
+/* ---- breath ---- */
+#breathe {
+	position: absolute;
+	left: 50%;
+	bottom: 44px;
+	width: 40px; height: 40px;
+	margin-left: -20px;
+	border-radius: 50%;
+	border: 1px solid var(--clay-soft);
+	will-change: transform, opacity;
+}
+.breathe-cap {
+	position: absolute;
+	left: 50%;
+	bottom: 26px;
+	transform: translateX(-50%);
+	font-family: var(--sans);
+	font-size: 0.56rem;
+	letter-spacing: 0.28em;
+	text-transform: uppercase;
+	color: rgba(253, 250, 242, 0.3);
+	white-space: nowrap;
+}
+
+body.reduced #breathe { display: none; }
+body.reduced .breathe-cap { display: none; }
+
+/* ================= PROMPT ================= */
+#prompt {
+	position: absolute;
+	left: 50%;
+	bottom: 108px;
+	transform: translateX(-50%);
+	font-family: var(--sans);
+	font-size: 0.6rem;
+	letter-spacing: 0.26em;
+	text-transform: uppercase;
+	color: rgba(253, 250, 242, 0.62);
+	white-space: nowrap;
+	pointer-events: none;
+	transition: opacity 0.6s ease;
+}
+#prompt:empty { opacity: 0; }
+
+/* While the week is being read the climb's chrome steps back — the
+   rail and the altitude readout are about travelling, and you have
+   stopped travelling. */
+body.reading .hud-where,
+body.reading .hud-meta,
+body.reading #rail { opacity: 0.18; transition: opacity 0.8s ease; }
+body.reading #breathe,
+body.reading .breathe-cap { opacity: 0.25; }
+
+/* ================= CAIRN LEGEND =================
+   Crown-first, so the rows sit in the same order as the stones. Without
+   it there is nothing to say the stack is three separate things. */
+#legend {
+	position: absolute;
+	left: 34px;
+	bottom: 34px;          /* takes over from .hud-where, which hides here */
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.7s ease;
+}
+body.at-cairn #legend { opacity: 1; pointer-events: auto; }
+
+#legend button {
+	display: flex;
+	align-items: baseline;
+	gap: 14px;
+	background: none;
+	border: 0;
+	border-left: 1px solid rgba(212, 200, 173, 0.2);
+	padding: 9px 0 9px 16px;
+	cursor: pointer;
+	font: inherit;
+	color: inherit;
+	transition: border-color 0.4s ease;
+}
+.legend-num {
+	font-family: var(--sans);
+	font-size: 0.56rem;
+	font-weight: 600;
+	letter-spacing: 0.2em;
+	color: rgba(253, 250, 242, 0.35);
+	transition: color 0.4s ease;
+}
+.legend-name {
+	font-family: var(--display);
+	font-size: 1.15rem;
+	color: rgba(253, 250, 242, 0.5);
+	transition: color 0.4s ease;
+}
+#legend li.hot button,
+#legend li.on button { border-color: var(--clay-soft); }
+#legend li.hot .legend-name,
+#legend li.on .legend-name { color: var(--cream); }
+#legend li.hot .legend-num,
+#legend li.on .legend-num { color: var(--clay-soft); }
+
+/* the station block is about travelling, and at a site you have stopped —
+   the legend takes its corner. The balance readout is the exception to the
+   general dimming: it is the whole point of standing here. */
+body.at-cairn .hud-where { opacity: 0; }
+body.reading.at-cairn .hud-meta { opacity: 1; }
+
+/* ================= CLASS PANEL ================= */
+#panel {
+	position: fixed;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	width: min(400px, 88vw);
+	z-index: 40;
+	background: rgba(20, 18, 15, 0.93);
+	backdrop-filter: blur(22px);
+	-webkit-backdrop-filter: blur(22px);
+	border-left: 1px solid rgba(212, 200, 173, 0.16);
+	padding: 92px 44px 44px;
+	transform: translateX(100%);
+	transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+	overflow-y: auto;
+}
+#panel.show { transform: none; }
+
+#panel-close {
+	position: absolute;
+	top: 30px; right: 30px;
+	width: 34px; height: 34px;
+	background: none;
+	border: 1px solid rgba(212, 200, 173, 0.28);
+	border-radius: 50%;
+	color: rgba(253, 250, 242, 0.7);
+	cursor: pointer;
+	display: grid;
+	place-items: center;
+	transition: border-color 0.3s ease, color 0.3s ease;
+}
+#panel-close:hover { border-color: var(--clay-soft); color: var(--clay-soft); }
+#panel-close svg { width: 15px; height: 15px; }
+
+#panel-num {
+	font-family: var(--sans);
+	font-size: 0.62rem;
+	font-weight: 600;
+	letter-spacing: 0.3em;
+	color: var(--tone, var(--clay-soft));
+	margin-bottom: 18px;
+}
+#panel-name {
+	font-family: var(--display);
+	font-weight: 400;
+	font-size: 2.3rem;
+	line-height: 1.15;
+	color: var(--cream);
+	margin-bottom: 14px;
+}
+#panel-kind {
+	font-family: var(--sans);
+	font-size: 0.6rem;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+	color: rgba(253, 250, 242, 0.5);
+	padding-bottom: 20px;
+	border-bottom: 1px solid rgba(212, 200, 173, 0.16);
+}
+#panel-when {
+	font-family: var(--display);
+	font-size: 1.35rem;
+	color: var(--tone, var(--clay-soft));
+	margin: 20px 0 22px;
+}
+#panel-note {
+	font-size: 0.94rem;
+	line-height: 1.85;
+	color: rgba(253, 250, 242, 0.66);
+}
+/* Shown only when a class disagrees with the studio's own opening
+   hours. Marked, not hidden — the wheel is where this becomes visible. */
+#panel-flag {
+	display: none;
+	margin-top: 22px;
+	padding: 14px 16px;
+	border: 1px dashed rgba(253, 250, 242, 0.42);
+	font-family: var(--sans);
+	font-size: 0.74rem;
+	line-height: 1.7;
+	color: rgba(253, 250, 242, 0.72);
+}
+#panel-flag.show { display: block; }
+
+#panel-reserve {
+	margin-top: 34px;
+	width: 100%;
+	font-family: var(--sans);
+	font-size: 0.66rem;
+	font-weight: 600;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+	color: var(--cream);
+	background: transparent;
+	border: 1px solid rgba(212, 200, 173, 0.5);
+	padding: 16px;
+	cursor: pointer;
+	transition: background 0.4s ease, border-color 0.4s ease;
+}
+#panel-reserve:hover { background: rgba(212, 160, 133, 0.15); border-color: var(--clay-soft); }
+
+body.reading #scene { cursor: pointer; }
+
+/* ================= THE INVITATION =================
+   A band across the lower third rather than a centred modal: the gate
+   frames the sun in the middle of the screen, and covering the thing the
+   whole climb was for would be a strange way to ask for the sale.
+
+   It settles rather than slides — a long, soft ease with almost no
+   travel, timed by the render loop to land on an exhale. */
+#invitation {
+	position: fixed;
+	left: 0; right: 0; bottom: 0;
+	z-index: 35;
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+	gap: 56px;
+	align-items: end;
+	padding: 54px clamp(28px, 6vw, 92px) 44px;
+	background: linear-gradient(to top,
+		rgba(20, 18, 15, 0.94) 0%,
+		rgba(20, 18, 15, 0.86) 55%,
+		rgba(20, 18, 15, 0) 100%);
+	opacity: 0;
+	transform: translateY(14px);
+	pointer-events: none;
+	transition: opacity 2.4s cubic-bezier(0.22, 1, 0.36, 1),
+	            transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#invitation.show { opacity: 1; transform: none; pointer-events: auto; }
+
+.inv-eyebrow {
+	font-family: var(--sans);
+	font-size: 0.6rem;
+	font-weight: 600;
+	letter-spacing: 0.32em;
+	text-transform: uppercase;
+	color: var(--clay-soft);
+	margin-bottom: 18px;
+}
+#invitation h2 {
+	font-family: var(--display);
+	font-weight: 300;
+	font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+	line-height: 1.12;
+	color: var(--cream);
+	margin-bottom: 18px;
+}
+#invitation h2 em { font-style: italic; color: var(--clay-soft); }
+.inv-words p {
+	max-width: 46ch;
+	font-size: 0.96rem;
+	line-height: 1.85;
+	color: rgba(253, 250, 242, 0.62);
+}
+
+.inv-offer {
+	border: 1px solid rgba(212, 200, 173, 0.22);
+	padding: 30px 32px;
+	background: rgba(253, 250, 242, 0.035);
+}
+.inv-label {
+	font-family: var(--sans);
+	font-size: 0.58rem;
+	font-weight: 600;
+	letter-spacing: 0.26em;
+	text-transform: uppercase;
+	color: rgba(253, 250, 242, 0.5);
+	margin-bottom: 12px;
+}
+.inv-price {
+	font-family: var(--display);
+	font-size: 3rem;
+	line-height: 1;
+	color: var(--cream);
+}
+.inv-price small {
+	font-family: var(--sans);
+	font-size: 0.68rem;
+	letter-spacing: 0.14em;
+	color: rgba(253, 250, 242, 0.45);
+	margin-left: 6px;
+}
+.inv-note {
+	font-size: 0.78rem;
+	color: rgba(253, 250, 242, 0.42);
+	margin: 10px 0 20px;
+}
+.inv-list {
+	list-style: none;
+	border-top: 1px solid rgba(212, 200, 173, 0.16);
+	padding-top: 18px;
+	margin-bottom: 24px;
+}
+.inv-list li {
+	position: relative;
+	padding-left: 20px;
+	font-size: 0.87rem;
+	line-height: 2.1;
+	color: rgba(253, 250, 242, 0.68);
+}
+.inv-list li::before {
+	content: '';
+	position: absolute;
+	left: 0; top: 0.92em;
+	width: 7px; height: 1px;
+	background: var(--clay-soft);
+}
+#inv-cta {
+	width: 100%;
+	font-family: var(--sans);
+	font-size: 0.68rem;
+	font-weight: 600;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+	color: var(--ink-deep);
+	background: var(--sand);
+	border: 1px solid var(--sand);
+	padding: 17px;
+	cursor: pointer;
+	transition: background 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+}
+#inv-cta:hover { background: var(--clay-soft); border-color: var(--clay-soft); color: var(--ink-deep); }
+.inv-alt {
+	margin-top: 16px;
+	font-size: 0.8rem;
+	color: rgba(253, 250, 242, 0.44);
+	text-align: center;
+}
+.inv-alt em { font-style: normal; color: var(--clay-soft); }
+
+/* the climb's chrome has nothing left to say at the summit */
+body.arrived .hud-where,
+body.arrived #rail,
+body.arrived .hud-meta { opacity: 0.16; transition: opacity 1.6s ease; }
+body.arrived #breathe,
+body.arrived .breathe-cap,
+body.arrived #prompt { opacity: 0; }
+
+@media (max-width: 860px) {
+	#invitation {
+		grid-template-columns: 1fr;
+		gap: 26px;
+		padding: 40px 22px 28px;
+		max-height: 82vh;
+		overflow-y: auto;
+	}
+	#invitation h2 { font-size: 1.6rem; }
+	.inv-words p { font-size: 0.88rem; }
+	.inv-price { font-size: 2.3rem; }
+	.inv-list li { line-height: 1.9; font-size: 0.82rem; }
+}
+
+/* ================= THE CLOSE =================
+   Savasana. Centred, thin and low-contrast — the opposite of the
+   invitation's dense band. It sits on an empty sky, so it can afford
+   to be quiet, and quiet is the correct register for the end. */
+#close {
+	position: fixed;
+	inset: 0;
+	z-index: 36;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 40px 24px;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 3s ease;
+	overflow-y: auto;
+}
+#close.show { opacity: 1; pointer-events: auto; }
+
+.close-symbol {
+	font-family: var(--display);
+	font-size: 2.4rem;
+	color: var(--clay-soft);
+	line-height: 1;
+	margin-bottom: 16px;
+}
+.close-tagline {
+	font-family: var(--display);
+	font-style: italic;
+	font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+	color: var(--cream);
+	margin-bottom: 16px;
+}
+.close-desc {
+	max-width: 44ch;
+	font-size: 0.92rem;
+	line-height: 1.9;
+	color: rgba(253, 250, 242, 0.55);
+	margin-bottom: 52px;
+}
+
+.close-cols {
+	display: flex;
+	gap: clamp(38px, 8vw, 96px);
+	flex-wrap: wrap;
+	justify-content: center;
+	text-align: left;
+	margin-bottom: 52px;
+}
+.close-col h4 {
+	font-family: var(--sans);
+	font-size: 0.56rem;
+	font-weight: 600;
+	letter-spacing: 0.28em;
+	text-transform: uppercase;
+	color: var(--clay-soft);
+	margin-bottom: 16px;
+}
+.close-col ul { list-style: none; }
+.close-col li,
+.close-hours div {
+	font-size: 0.88rem;
+	line-height: 2.05;
+	color: rgba(253, 250, 242, 0.58);
+}
+.close-hours div { display: flex; gap: 20px; justify-content: space-between; }
+.close-hours span:first-child { color: rgba(253, 250, 242, 0.8); }
+
+.close-bottom {
+	display: flex;
+	gap: 26px;
+	align-items: center;
+	flex-wrap: wrap;
+	justify-content: center;
+	font-family: var(--sans);
+	font-size: 0.62rem;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: rgba(253, 250, 242, 0.34);
+}
+.close-bottom a { color: var(--clay-soft); text-decoration: none; }
+.close-bottom a:hover { color: var(--cream); }
+
+/* Lying down, the climb's instruments are all beside the point — including
+   the rail, which is the last thing you want to be offered while resting. */
+body.resting .hud-where,
+body.resting .hud-meta,
+body.resting #rail,
+body.resting #prompt,
+body.resting .hud-top { opacity: 0; transition: opacity 2.2s ease; pointer-events: none; }
+body.resting #invitation { opacity: 0; pointer-events: none; }
+
+/* ================= NO WEBGL ================= */
+#nowebgl {
+	position: fixed;
+	inset: 0;
+	z-index: 90;
+	display: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 32px;
+	background: #0f1218;
+}
+#nowebgl.show { display: flex; }
+#nowebgl h1 { font-family: var(--display); font-weight: 400; font-size: 2.4rem; margin-bottom: 18px; }
+#nowebgl p { max-width: 44ch; color: rgba(253, 250, 242, 0.6); line-height: 1.8; margin-bottom: 26px; }
+#nowebgl a { color: var(--clay-soft); font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; }
+
+/* ================= SMALL SCREENS ================= */
+@media (max-width: 760px) {
+	.hud-top { top: 18px; left: 20px; right: 20px; }
+	#legend { left: 20px; bottom: 92px; }
+	.legend-name { font-size: 1rem; }
+	.hud-where { left: 20px; bottom: 92px; max-width: none; right: 20px; }
+	#station-name { font-size: 1.5rem; }
+	#station-holds { font-size: 0.82rem; }
+	.hud-meta { display: none; }
+	#rail { right: 16px; gap: 0; }
+	.rail-label { display: none; }
+	#rail button { justify-content: center; }
+}
